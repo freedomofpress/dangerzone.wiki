@@ -1,3 +1,268 @@
+# Monday - 2024-01-08
+
+Alex:
+- Compared compression algorithms (Gzip vs LZMA) (dangerzone#663)
+- Continue with PyMuPDF review 
+  * Fixed a security scanning issue
+- Continued working on packaging PySide6
+  * Added CI jobs for getting the latest PySide6 version and its wheel hashes, as well as building the packages nightly
+  * Found some issues in the Provides section of the package, which I have mostly fixed.
+  * Checked if we can build the package reproducibly, but turns out that's an open question for Fedora (https://fedoraproject.org/wiki/Reproducible_Builds)
+- Had a discussion with deeplow regarding licences
+- Sent a PR to  freedomofpress/yum-tools-prod (https://github.com/freedomofpress/yum-tools-prod/pull/16), that will include a PySide6 RPM in Fedora 39.
+- TODO: Security assessment of new issue
+- TODO: Feedback on Tails comms
+- TODO: Merge the PySide6 RPM and reach out to our beta user
+- TODO: Reach out to PyMuPDF folks
+- TODO: Work on native host conversion
+
+Deeplow:
+    - changed Dangerzone license
+    - rebased stream pages PR and continue work there
+      - Progress not showing for 2nd stage conversion (Fixed)
+      - removing untrusted progress parsing code
+    - opened issue about build-image.py not failing fast https://github.com/freedomofpress/dangerzone/issues/664
+    - Draft comms for Tails
+    - Looking into PySide6 code that Alex made and played around with the build package
+    - troubleshooting docker.io pull limitations (caused by our multi-stage build)
+    - Working around docker pull limits
+    - TODO continue PyMuPDF-stream-pages
+       (replace update_progress() with sending to stderr)
+    - TODO send tails comms after feedback
+
+Discussion:
+    - What should we do regarding the update_progress()? We want to have somehow a way of debugging / troubleshooting. Currently this progress was passed onto the user, but now that this is inferred client-side, we no longer have detailed progress reports.
+
+# Wednesday - 2024-01-03
+
+Alex:
+- Helped a Linux Mint user with a Python issue (dangerzone#661)
+- Progress on PySide6: got the package into shape, pinged the Fedora maintainers
+- TODO: Help with failing security scan check in PyMuPDF branch
+- TODO: Communicate with Artifex about our use of their code.
+- TODO: Create feeds for CVEs in PyMuPDF / MuPDF / LibreOffice / Tesseract
+- TODO: Migrate CircleCI jobs to GitHub actions
+
+Deeplow:
+    - continue addressing feedback in PR PyMuPDF PR
+    - TODO follow up on https://github.com/freedomofpress/dangerzone/pull/622#discussion_r1440244245
+    - TODO fix issues in stream pages
+    - dummy -> unsafe conversion + add tesseract_ocr (if too big, fix the dummy and this will be done on a future PR)
+
+Discussion:
+    - How to go about license change (due to PyMuPDF inclusion)
+    - client-only dummy
+      - we need python3 magic as a test dependency
+      - 
+    - State of open PRs:
+      * PyMuPDF branch: only security scans broken (alex will help there), and a minor lint issue.
+        * We need to change the license as well.
+        * We also need to close some issues (e.g., the one where the size balloons). Conclusion: We discussed this synchronously and agreed that we'd go with my suggested diff above plus adding a note about this discussion on the code. Additionally we'll test one document with and without the deflate images just as a sanity check to ensure that deflate_images in the to_bytes method does the same thing as in the pdf.save().
+      * Streaming pages branch: tests are currently broken, we need to update our 
+
+# Tuesday - 2023-12-20
+
+Deeplow:
+- TODO check timings of compression modes in document https://github.com/freedomofpress/dangerzone/pull/622#discussion_r1431728747 and without OCR. Pass through ps2pdf and see if there is a difference
+
+Alex:
+
+Discussions:
+    - security audit preliminary results
+    - timings of compression modes in document https://github.com/freedomofpress/dangerzone/pull/622#discussion_r1431728747: if we have OCR enabled compression
+
+# Monday - 2023-12-18
+
+Alex:
+- Researching more into PyMuPDF
+- Reviewed most of the open PRs
+- TODO: Understand a bit more about the Tesseract security properties
+
+Deeplow:
+- addressing feedback in remaning PyMuPDF
+
+# Wednesday - 2023-12-13
+
+Alex:
+- Fixed missing Release file for Ubuntu Focal
+- Sent PR for running our Linux installation instructions nightly (#655)
+- Sent PR to apt-tools-prod for avoiding a similar bug as the missing Release files in the future (apt-tools-prod#12)
+- Created an issue for bug reporting (#656)
+- TODO: Review #649, #651, and #654
+- TODO: Continue on the PySide6
+- TODO: Check streaming implementation on the second stage of the conversion
+
+deeplow:
+
+    review adding Qubes (beta) to the website
+
+    tackle issue of installing pip dependencies alongside system python deps (bypassing PEP 668)
+
+    follow address security audit questions
+
+    TODO: look at pending PRs to unblock them
+
+    TODO: continue to address pymupdf feedback
+
+    TODO: rebase stream pages PR on top of PyMuPDF branch so @apyrgio can look into question 5)
+
+
+Discussion:
+- PyMuPDF final questions:
+
+    1) @apyrgio Open Q: How exactly does PyMuPDF perform Tesseract conversion? Does it bind into tesseract? Does it write to the file system? Does it call the shell under the hood?
+
+    2) @deeplow Open Q: What is the reason behind additional failures in the PyMuPDF case?
+
+    A: Timeouts and new size limits on documents
+
+    3) @deeplow Open Q: Why conversions of multiple small files take more time?
+
+    TODO: comparison of document conversion timings; Take a look at problematic documents and see what's up.
+
+    4) @apyrgio Open Q: What is the impact on the container image size?
+
+    Can we remove the CJK fonts and ghostscript and all other libraries that are now unnecessary?
+
+    Can we measure it against a different container image (e.g., Ubuntu / Debian), which have PyMuPDF in their repos?
+
+    5) @apyrgio (Optional) Question: How does (py)mupdf use Ghostscript? (we had a recent CVE on that)
+
+    6) @apyrgio Question: How can we improve the installation of PyMuPDF on the Alpine Linux container image (performance and security -wise)
+
+
+# Monday - 2023-12-11
+
+Alex:
+- We did the release for 0.5.1
+- Release metric: 2 days if everything is in place to have the release out
+  * When it's worth automating it?
+- TODO: Check download count of dangerzone-qubes package
+- TODO: Fix the Ubuntu Focal installation by creating a CI job that validates our installation instructions.
+- TODO: Create a GitHub issue for bug reporting
+- Good news on https://github.com/google/gvisor/issues/8205
+
+deeplow:
+- TODO: Improving release instructions
+- TODO: Improve running the large doc tests
+
+Discussion:
+- Bug reporting on Dangerzone:
+  * Tor uses https://anonticket.onionize.space/
+  * Tails has the WhisperBack system: https://tails.net/doc/first_steps/bug_reporting/index.en.html
+  * Just providing a private means to reach out to us in case of an error, that would be great.
+
+# Wednesday - 2023-12-06
+
+Alex:
+- Took a look at a user's error report (#631)
+- TODO: Create installation/user guides in dangerzone.rocks
+
+# Monday - 2023-12-04
+
+Alex:
+- Made a first pass of the PyMuPDF PR (#622)
+- Started looking at the PR depending on top of it (#627), which adds streaming support on containers.
+- TODO: Resume the review on the #627 PR
+  * Check out what's the case with timeouts once we have the same code in Qubes/containers
+- TODO: Help on adding streaming support for the #627 PR
+- TODO: Fix failing Grype job
+
+deeplow:
+  - TODO: address feedback from PyMuPDF PR (#622) and #627
+    * Regarding the DPI: let's put 72 everywher as a constant, create a separate issue for checking if there's a noticeable size impact if we bump it to 150, link this issue to the compression issue.
+
+  - TODO: finish comparison evaluation of PyMuPDF and reporting results on the related issue.
+    - TODO: look at timeout situation in PyMuPDF branch
+
+Discussion:
+    - DPI
+    - follow up from PyMuPDF - investigate the failure reasons on pymupdf
+
+# Thursday - 2023-11-30
+
+Alex:
+* Created a repo for PySide6 packaging: https://github.com/apyrgio/python3-pyside6-rpm
+  * Attempted to create a PySide6 package from source, but it has lots of challenges: https://github.com/freedomofpress/dangerzone/issues/211#issuecomment-1829568008
+* Lent a hand on visual diffing for PyMuPDF PoC
+* TODO: Review PyMuPDF PR
+* TODO: Fix failing Grype job
+
+
+deeplow:
+    - TODO finishing a slide deck on PyMuPDF comparison
+    - TODO create issue to replace with PyMuPDF and license
+    - TODO streaming implementation for 2nd container (pixels to PDF)
+
+Discussion:
+* PyMuPDF: Overall, looks pretty good in various fronts (performance, code readability, PDF rendering)
+  - What about security checks? Does Grype pick them up?
+* Python bindings for LibreOffice: There is a LibreOfficeKit project that offers Python bindings for document conversion: https://github.com/xrmx/pylokit/
+* We have missed notifications for CI errors in the main branch:
+  - We must always check notifications from the main branch. The rest are not as critical
+* we are lacking an installation guide
+
+# Monday - 2023-11-27
+
+Alex:
+* Added a comment on the PySide6 situation: https://github.com/freedomofpress/dangerzone/issues/211#issuecomment-1827777122
+* Added a comment on the subject of Tesseract binaries on Windows / MacOS: https://github.com/freedomofpress/dangerzone/issues/625#issuecomment-1827659843
+* Currently trying to build PySide6 from source. mostly to see if it's feasible.
+* TODO: Review PyMuPDF PR
+* TODO: Document internally the signing and release process
+
+# Thursday - 2023-11-23
+
+Alex:
+- Created a PySie6 package using an RPM spec
+  * TODO: Does it make sense to write in the Fedora thread for PySide2 that we have bundled PySide6 as an RPM?
+  * TODO: Create a Git repo with instructions to build this package.
+- TODO: Create an issue about not being able to run Dangerzone as user ID != 1000 and link it to #620 and #443.
+- TODO: Is there a non-Python project that can do OCR, which can potentially have binaries for MacOS / Windows?
+
+# Tuesday - 2023-11-21
+
+deeplow:
+    - working on #443 page streaming support in containers (based on PyMuPDF)
+
+Discussion:
+- Native second stage conversion:
+  * If we cannot install an OCR binary in the user's host, we need to perform the conversion in the container.
+  * For the time being, we will use a host directory as a buffer for the pages that the fist stage conversion created (basically, what we are doing right now), and once it finishes, send them to the second stage container.
+
+Alex:
+- Working on backporting PySide6
+- TODO: Prune milestones
+- TODO: Follow up on #620
+
+Discussion:
+- What native Python bindings (PyMuPDF) mean for Dangerzone:
+  * Improvements in first conversion stage (Document to Pixels):
+    - Less bugs: No need to call subprocess and potentially parse stdout
+    - Less traceability: PyMuPDF does not need to write pixels to disk, as pdftoppm does (TODO verify claim)
+    - By removing external software dependencies it makes it possible to have the 2nd conversion stage run on the host. Not only does this offer potential speed-ups, but critically it opens up the pathway for dynamically downloading tesseract-OCR models as needed by the user. To implement it without this change we'd need to downloade them on the client and then send it to the container at runtime, while with PyMuPDF on the client we can download them and just run them all on the host.
+  * We can potentially do second stage conversion (Pixels to PDF) in the host with native Python bindings, without the need for the second container. Benefits:
+    - Performance: Both stages can happen in parallel
+    - Code simplicity: Qubes and container isolation providers will be using the same code for the second stage of the conversion.
+    - Less bugs: No need for buffer space (ENOSPC scenarios), or mounting files to containers (SELinux issues)
+   * TODO:
+     - Measure performance betweeen previous code and current iteration:
+       * Test scenario: We should benchmark both DZ on a few large files and lots of small one.
+       * Platform: Prioritize benchmarking the container isolation provider.
+     - Code changes: We should have an idea of how this change simplifies our codebase (e.g, in LoC?)
+     - Visual Diffing: Does PyMuPDF change the way the PDFs are rendered?
+     - Does PyMuPDF bring any security benefits for the first stage of the conversion?
+     - Can we use the PyMuPDF calls in all of our supported distros (oh hai Ubuntu Focal)?
+- Backporting PySide6:
+  * Thankfully, PySide6 ships the Qt libraries within the Python module, so we don't rely on system ones.
+  * When backporting PySide6, how can we make sure that the code we have downloaded (Python wheel?) is the one that Qt people have shipped, without building it ourselves?
+
+
+# Wednesday - 2023-10-16
+deeplow:
+    - QA fedora 39 (still in beta)
+    - build container images on macOS
+
 # Wednesday - 2023-10-04
 
 Alex:
