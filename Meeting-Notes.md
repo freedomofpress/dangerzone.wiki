@@ -1,8 +1,389 @@
+## Wednesday - 2024-03-13
+
+Alex:
+- TODO: Take a look at https://github.com/freedomofpress/dangerzone/issues/427
+- Working on on-host conversion for pixels to pdf (https://github.com/freedomofpress/dangerzone/issues/625)
+- TODO: Create a design document for gVisor and update the original issue
+
+Deeplow:
+- timeboxed exploration of Wix4 migration
+- Broke down various save options https://github.com/freedomofpress/dangerzone/issues/427
+- TODO Review https://github.com/freedomofpress/dangerzone/pull/742
+- TODO initial exploration of Drag-and-drop on Qt
+
+## Monday - 2024-03-04
+
+Alex:
+- Looked into a contributor's PR for gVisor support
+- TODO: Publish PySide6 6.6.2
+- TODO: Fix shebang issues that break our RPM packages
+- TODO: Shape 0.7.0 release
+- TODO: Draft workshop proposal for TCIJ's Summer Conference
+
+deeplow:
+- review UX design proposals and give feedback
+- TODO open scenario 10 simplication https://github.com/freedomofpress/dangerzone/issues/719
+- TODO https://github.com/freedomofpress/dangerzone/issues/727 - when we build the RPM we should not see any shebang mangling options
+- TODO https://github.com/freedomofpress/dangerzone/issues/723
+- TODO Exploratory: Libreoffice for the latest which includes https://github.com/freedomofpress/dangerzone/issues/379 is not yet available in libreoffice (confirm this). If it's not available there, test in a container or linux version withthat Libreoffice, try and enable that switch.
+
+Discussion:
+- Dangerzone 0.6.0 failure on Fedora 38:
+  * The reason we didn't catch it is because we don't normally test all Fedora templates for Qubes (Fedora 39 is not affected). We *did* make test run on Fedora 38, but that was using a dev script, and that script correctly uses the Tessdata prefix (https://github.com/freedomofpress/dangerzone/issues/704#issuecomment-1976114322)
+  * We can have better tests for Qubes as we have for Windows: run all the tests but short circuit the isolation provider (kind of like dummy). In the long run, we need a Qubes CI
+  * Release a Qubes package for Fedora 38 (add a -2 revision for Qubes) with a minor fix for that.
+
+## Thursday - 2024-02-29
+
+Alex:
+- We released 0.6.0!
+
+deeplow:
+- Test final artifact on macOS and generate hashes
+- Review/Approve pending PRs on apt-tools-prod and yum-tools-prod
+
+Discussion:
+- what should the behavior be when a setting is deprecated? Answer: no need. When we have a setting that should be deprecated, we should add that logic then and appropriate tests.
+
+## Monday - 2024-02-26
+
+Alex:
+- Published artifacts in draft 0.6.0 release
+- Created PRs in apt-tools-prod / yum-tools-prod
+- TODO: Ask Fedora devs if they plan to release PySide6 on Fedora 39: https://bugzilla.redhat.com/show_bug.cgi?id=2265554
+
+deeplow:
+- Large tests: Find out if we had any more failures than normal.
+- TODO Once test Approve pending PRs on apt-tools-prod and yum-tools-prod
+- TODO: Draft announcement for license change comms
+- TODO: find out how to create a release draft template on GitHub
+  - Remember to update the docker desktop (while we don't do in-app updates)
+  - Conclusion: sadly GH doesn't allow a predetermined body for release drafts (docs: https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes#configuration-options)
+- WIP: move scenario 10 to CI #719
+- Test final artifact on macOS and generate hashes
+- Update links on Dangerzone's website and hashes for the artifacts (@deeplow)
+
+Discussion:
+- UX directions for dangerzone. Feedback to be given by @deeplow to Superbloom
+- Release tasks:
+  * Test release builds on various platforms (Windows, macOS (Intel / M1), Fedora 39)
+    - apyrgio: Fedora 39, Windows
+    - deeplow: Test on macOS
+  * Approve pending PRs on apt-tools-prod and yum-tools-prod (@deeplow)
+  * Write release announcement (license change, acknowledge contributors, Docker updates, Docker Desktop Windows bug, link to PyMuPDF integration issue) (@apyrgio)
+  * Update links on Dangerzone's README.md (@apyrgio)
+  * Update links on Dangerzone's website and hashes for the artifacts (@deeplow)
+  * Propose an announcement for Mastodon and other social media (@apyrgio)
+- Post release tasks:
+  * Close remaining issue for CVEs, linking to the audit (https://github.com/freedomofpress/dangerzone/issues/666) (@deeplow)
+  * Update Homebrew cask (@apyrgio)
+  * Update descriptions on website (mention PyMuPDF and streaming support) (@deeplow)
+
+# Wednesday - 2024-02-21
+
+Alex:
+- Wrapped up QA on macOS
+- Merged the remaining PRs for 0.6.0
+- Helped debug a Qubes issue
+- TODO: Redo the QA on Windows
+- TODO: Rebuild arfifacts on macOS Intel/M1
+- TODO: Tag 0.6.0, create draft release, upload build artifacts using our script
+
+
+deeplow:
+- TODO: Large tests: Find out if we had any more failures than normal.
+- TODO: Go through release checklist
+- TODO: Draft announcement for license change comms
+- TODO: find out how to create a release draft template on GitHub
+  - Remember to update the docker desktop (while we don't do in-app updates)
+- TODO: move scenario 10 to CI #719
+
+# Monday - 2024-02-19
+
+Alex:
+- Completed QA on Windows
+  * Found some issues with the latest docker release, but they mostly affect devs.
+  * Sent two PRs to fix some issues found on QA (#716, #717)
+- TODO: Approve contributor's PR for docker image buil
+- TODO: Sneak in fix for commit title check
+- TODO: Wrap up some fixes on my PRs (#716, #717)
+- TODO: Start QA on macOS (Intel CPU)
+- TODO: Check Qt for critical CVEs since December
+
+deeplow:
+- Fixed repeated 50% https://github.com/freedomofpress/dangerzone/issues/704#issuecomment-1943565188 (PR #718)
+- Review Windows QA improvement PR
+- Review #717 Underlying error when conversion fails
+- Open PR for stopping duplicate 50% in progress log (#718)
+- QA on Ubuntu/Fedora/Qubes
+- TODO move scenario 10 to CI #719
+- TODO M1 mac QA (if time allows)
+
+
+Discussion:
+  - move scenario 10 to CI #719
+    - Let's split this in two:
+        1) Change Scenario 10 to be macOS and windows only and also check if new container image is installed. This is because it's easier to run over the previous installed versions on these platforms.
+        2) Make sure our settings tests coverage check if some settings would be ovewritten
+
+
+# Wednesday - 2024-02-14
+
+Alex:
+- Informed Alpine Linux devs about CVE-2023-5841, which was detected by our security scanner.
+  * Alpine updated the offending package, and now our security checks pass.
+- Built a patched conmon version for Ubuntu Jammy, open-sourced  the repo (https://github.com/freedomofpress/maint-dangerzone-conmon/tree/ubuntu/jammy), and included the .deb in our APT repo
+  * Also fixed a failing CI check in Ubuntu Jammy, which was affected by this.
+- Reviewed some small pre-release Dangerzone PRs (#711, #709, #707, #706)
+- TODO: Find out why the bad file extension is not reported
+
+deeplow:
+- TODO move scenario 10 to CI
+- TODO: Fix repeated 50% https://github.com/freedomofpress/dangerzone/issues/704#issuecomment-1943565188
+
+Discussion:
+    - INSTALL.md#Qubes - references fedora 38. Should we update to fedora 39?
+      - People who install Qubes right now will still fedora 38
+      - Let's align with the Qubes team and recommend fedora 39 when 38 becomes EOL - have it set to 39 when it's the default in the latest ISO
+      - we don't need to change anything in our install instructions
+    - Is error reporting working properly (https://github.com/freedomofpress/dangerzone/issues/704#issuecomment-1943448055)?
+    - We should semi-automate scenario 10. It is burdensome.
+      - let's try to move scenario 10 to the QA. Tweak the build and install RPM. Install the previous RPM and then the new one and starting dangerzone. And add a similar thing on macOS and Windows (these are not too critical since scenario 10 is easier there as the older DZ version is already installed)
+
+# Monday - 2024-02-12
+
+deeplow:
+- Bump poetry dependencies #701
+- Merging of #686 (OCR working on Qubes again)
+- fixing development for #700 (PyMuPDF using prints for debugging  and messing up out pristine JSON stdout)
+- TODO review package maintenance PRs / list
+- TODO Bump poetry dependencies (again) in #701 as the last thing prior to QA
+- TODO: find some Qt documentation to send to UX people
+
+Alex:
+- Small fixes on the streaming pages PR, which is now merged
+- Informed Ubuntu maintainers of conmon about the possibility to ship a patched conmon version in the next point release of Ubuntu Jammy (https://bugs.launchpad.net/ubuntu/+source/conmon/+bug/1997139)
+- TODO: Check out CI alerts
+- TODO: Build the conmon package on Ubuntu Jammy, in order to fix the CI issue
+
+
+Discussion:
+- which approach should we use to tackle PyMuPDF (fitz_new) misbehaving (#700)
+  a) via imports (see https://github.com/freedomofpress/dangerzone/issues/700#issuecomment-1934255506)
+  b) via pinning PyMuPDF version to something before fitz_new transition to fitz
+  - decision: let's go with b)
+- Qt tour
+  - we don't have enought working knowledge on this, and we are in release mode. So what we can do is find the Qt documentation on widgets and some more complex applications that use Qt to demo some example uses of Qt.
+- CI troubleshooting:
+  * It seems now that conmon is shipped through the Debian Bullseye repos, it's not longer present in `oldstable-proposed-updates`. This is the reason why Ubuntu Jammy fails. The solution is to build our own package for Jammy.
+
+# Wednesday - 2024-02-07
+
+deeplow:
+- Squashing and merged the long stream pages PR (#627) (only 2 commits left)
+- Updated issue description in "Update container image independently #698" to add some more context
+- Short time playing around with #700 (contextmanager user to suppress / redirect PyMuPDF's annoying prints to stderr)
+- TODO: Use fitz_old as the fitz module for the Dockerfile (avoiding too referencing fitz_old in our code)
+- TODO bump poetry lock
+- TODO Create a QA issue and document the testing order
+
+Alex:
+- Fixed a failing CI test in Fedora, due to a CI runner running out of space (#699)
+- Discussed internally on how we will package conmon, and specifically which version we'll choose for Ubuntu Jammy.
+- Preparations for the upcoming blog post on our security audit
+- Looked into dangerzone#700 and found out that PyMuPDF recently changed to a newer fitz implementation, that unfortunately writes to stdout.
+   * Sent a PR upstream for this behavior (https://github.com/pymupdf/PyMuPDF/pull/3137)
+- TODO: Rewrite some commit messages in the streaming pages PR (and review existing ones)
+  * Also add an Ubuntu Jammy note.
+- TODO: Weigh in on the Ubuntu bug for conmon and ask to provide the backported package from Bullseye, before Ubuntu's point release (https://launchpad.net/ubuntu/+milestone/ubuntu-22.04.4)
+- TODO: Follow up on the policy guide based on the discussion below
+- TODO: Build conmon for Ubuntu Jammy and send a PR to apt-tools-prod
+
+Discussion:
+- Package support criteria
+  * Definitely make the backport policy guide instruct the user to leave a "Backporting rationale(?)" document, that will include the following:
+    - What is the original reason for considering backporting?
+    - What were our alternatives at the time?
+    - What are the main friction points for this backported package?
+    - How long do we believe we need to backport this package?
+  * Based on this "backporting rationale" document, we need to have some rudimentary next steps (how to fork the repo, where to link back to this rationale, set expectations for people who depend on this package)
+- How to silence PyMuPDF warnings?
+  * May be better to stick to the fitz_old interface, which was replaced by the new fitz module in Jan 11th. It seems more battle-tested, and we can switch later to the new fitz module once it has seen some action.
+- Conmon versioning
+
+# Monday - 2024-02-05
+
+- Made a second full review of the streaming pages PR (dangerzone#627)
+  * Added some fixups of my own as well.
+- Reviewed the PR for supporting extra file formats (dangerzone#697)
+- TODO: Add a check for a bad conmon version.
+
+deeplow:
+  - TODO wrap up #627
+
+# Wednesday - 2024-01-31
+
+Alex:
+- Reviewed two small PRs by deeplow (#686, #684)
+- Added conmon from oldstable-proposed-updates in our CI for the streaming pages branch, and now tests pass.
+- Debugged and fixed a CI issue on Debian Trixie
+- Kept the ball rolling on the PySide6 packaging front
+- Wrote a draft policy on how FPF can backport packages
+- Implemented some review comments on the Fedora 39 PR
+- Helped with sumarizing the audit findings in our upcoming blogpost for our security audit
+- TODO: Review the PyMuPDF extensions PR
+- TODO: Final review on the streaming pages branch
+- TODO: Have a final decision on how to handle conmon
+
+deeplow:
+- Wrap up new file format support #697
+- Create remaining follow up issues for the security audit report and audit comms plan
+- Address feedback on various open PRs
+- TODO review draft policy on how FPF can backport packages
+- TODO review security findings in audit blog post
+- TODO update website with pdftoppm reference
+- TODO approve the Fedora 39
+
+# Monday - 2024-01-29
+
+deeplow:
+- Removed timeouts (dangerzone#687)
+- found a bug where if we were to run conversions in parallel it would fail because both conversions would use the same proc attribute. Addressed it in PR #627
+- convert large pdf on page streaming PR to see in which page it fails; update /tmp filling up issue with results. Conclusion: it does in fact now only fail on the client https://github.com/freedomofpress/dangerzone/issues/574#issuecomment-1907912615
+- TODO: Updates supported formats (#660)
+  - .desktop, macOS and widows installers (related #646)
+  - update in server mime-type detection
+  - add test files for each format
+- TODO: review security assemssent and create issues associated with findings
+
+Alex:
+- TODO: Backporting policy for packages (conmon / PySide6)
+  * And create a CI job with this package on the streaming pages PR that shows it passes our tests.
+- TODO: Take a final look at the security audit report
+- TODO: Review the Dangerzone logo for the Fedora PR (https://github.com/freedomofpress/dangerzone/pull/684)
+- TODO: Package conmon 2.0.26 for Ubuntu Jammy and Debian Bullseye
+- TODO: Final review on the streaming pages branch
+- TODO: Implement review comments on Fedora 39
+- TODO: Review OCR fix on Qubes https://github.com/freedomofpress/dangerzone/pull/686
+
+# Wednesday - 2024-01-24
+
+Alex:
+- Deep dive into Ubuntu build issues (turns out that conmon was the culprit). See https://github.com/freedomofpress/dangerzone/issues/685
+- TODO: Review the Dangerzone logo for the Fedora PR (https://github.com/freedomofpress/dangerzone/pull/684)
+- TODO: Package conmon 2.0.26 for Ubuntu Jammy and Debian Bullseye
+- TODO: Final review on the streaming pages branch
+- TODO: Implement review comments on Fedora 39
+
+deeplow:
+- Reading up on conmon (cause of stream pages issue) and sync call help Alex troubleshoot a related situation
+- Merging contributor PR (fixing some capitalization)
+- Adding missing Dangerzone logo on Linux (#684)
+- Addressing comments on PR "Add support for Fedora 39" #680
+- TODO: convert large pdf on page streaming PR to see in which page it fails; update /tmp filling up issue with results. Crashing on the client-side is better
+- TODO Tremove timeouts, nonblocking IO and asyncio on the server side and explain rational https://github.com/freedomofpress/dangerzone/pull/627#discussion_r1413877119
+- TODO address https://github.com/freedomofpress/dangerzone/issues/682 and being careful about not overriding the user's preference
+
+Discussion:
+  - Reasoning for removing timeouts:
+    - we have asked Micah and the original reason was due to some commands that couldn hang. However now we no longer
+    - timeouts were costing engineering time for little benefit. Costs include more complex code, dealing with non-blocking IO (particularly on Windows) https://github.com/freedomofpress/dangerzone/pull/627#discussion_r1413877119
+    - timeouts as implemented today are inconsequential in the sense that they don't stop the job on the sandbox (#563) and for the user the timeouts are so long that users are likely to stop the conversion because it's hanging before the timeout
+    - we could consider implementing timeouts in the future, though the GUI that detects when conversions are taking too long and allowing the user to stop it.
+  - Reasoning for removing asyncio:
+    * We originally needed asyncio in order to get page info from pdftoppm in an async manner, and call callbacks on each page data.
+    * We are no longer using pdftoppm, and the only thing that uses asyncio is the spawn of LibreOffice, which is not strictly necessary.
+    * The asyncio code has performance impliications, because it context-switches every time it needs to write to a pipe.
+    * We can greatly simplify our sandbox code by removing asyncio altogether.
+  - Timeout removal process:
+      - remove timeouts, non-blocking IO, asyncio in server side (was needed for pdftoppm)
+  - Fedora KDE people are starting to look at building PySide6: https://pagure.io/fedora-kde/SIG/issue/446
+
+# Monday - 2024-01-22
+
+Alex:
+- TODO: Check what's the culprit behind the latest CI errors in our streaming pages PR (https://github.com/freedomofpress/dangerzone/pull/627#issuecomment-1892491968)
+- TODO: Check why we can't run Ubunty 20.04 on Fedora 38 (Qubes) (https://github.com/freedomofpress/dangerzone/issues/673)
+- TODO: Review streaming pages branch
+- Sent a PR that fixes some RPM failures (https://github.com/freedomofpress/dangerzone/pull/679)
+- Sent a PR for PySide6 integration (https://github.com/freedomofpress/dangerzone/pull/680)
+
+Deeplow:
+- continued investigating pymupdf page streaming failure (#443)
+- replying on Tails discussion
+- TODO review RPM build fixes (#679)
+- TODO review https://github.com/freedomofpress/dangerzone/pull/680
+- TODO merge #676
+- TODO quick fix https://github.com/freedomofpress/dangerzone/pull/680
+
+
+Discussion:
+- Hanging conversion:
+  * We have tested removing the non-blocking read component, but the tests still failed.
+  * Testing it locally fails due to #673
+
+# Wednesday - 2024-01-17
+
+Deeplow:
+- Troubleshooting page streaming PR CI failing on ubuntu 20.04-based machines. The conversion would be extremely slow and time out
+- ran into issues running ubuntu 20.04 via `dev_scripts/env.py`, Dindn't look much furteher but reported it https://github.com/freedomofpress/dangerzone/issues/673
+- troubleshooting PyMuPDF Stream Pages PR being too slow (and thus failing due to timeout). Tried git bissect but build times are extremely low and our podman in podman wasn't working. So trying on a ubuntu 20.04 vm to trouble shoot it. Slow build times make this particularly hard to troubleshoot.
+- tested stream pages 22.04 and it's hanging as well. This was doumented in #443
+- Fleshed out a bit more the tails comms
+- TODO test in ubuntu 22.04 further test removing the `-i` from `podman exec`
+
+Alex:
+- Almost polished the PR for PySide6
+  * TODO: Introduce a CI job for building a Dangerzone RPM, and installing it in Fedora, while downloading the PySide6 RPM from packages.freedom.press.
+  * TODO: Get notifications for PySide6 GitHub actions. deeplow: Ideally have a CI job that does the bump for us, and sends a PR.
+  * TODO: Figure out why we can't build RPM packages in dev machines.
+- TODO: Check if timeouts are still necessary in Dangerzone
+- TODO: Review latest iteration of PyMuPDF
+  * Help debug an issue with some Ubuntu builds
+- TODO: Check out latest iteration on Tails comms
+
+# Monday - 2024-01-15
+
+Deeplow:
+- Working on the PyMuPDF page-streaming PR dangerzone#627
+- fixing most of the CI issues
+- making tests pass locally
+- sending back progress information via stderr (and removing leftover progress parsing)
+- rebase on top of main and address conflicts
+- Address high-vulnerabilities user issue
+- review security report
+- planning meeting
+- adapt dummy dangerzone converter (for testing in CI without nested virt.)
+- replied to multiple contributor's comments
+- TODO wrap up tail comment and reference https://github.com/freedomofpress/dangerzone/issues/669 as something very exploratory
+
+Alex:
+- Proactively started mapping the problem space of hosting our container image separately from the application.
+- We have a WIP document with F_rancisco that we can share once it's more polished.
+- Looked into timeouts in Dangerzone; how to implement them on Windows (dangerzone#632) and if they are still necessary.
+
+Discussion:
+  - timeouts: currently a challenge adding timeouts in the page streaming PR is blocking the merging. We will merge it without the timeouts on windows, create an issue about that and add it the milestone (or rename the timeout issue).
+  - Alternative places to store our `share/` other than `$PYTHON_PATH/site-packages` https://github.com/freedomofpress/dangerzone/commit/88f5511b3f40a1e2808e9fdc3a08b067c3b6d167#commitcomment-136873742
+  - All staff DZ update
+
+# Thursday - 2024-01-11
+
+Alex:
+- Assessed the impact of CVE-2023-7104. Verdict was that it doesn't impact Dangerzone, so I sent a PR to ignore this alert.
+- Tested Dangerzone and PySide6 on a Fedora 39 VM with GUI. It seems that we don't install any extra X11 package, which probably means that our PySide6 package is lean.
+- Informed our Fedora 39 beta tester about the way to test our candidate Dangerzone RPM.
+- Reviewed Tails comms
+- Reached out to PyMuPDF folks. Turns out that MuPDF has undergone fuzzing, and that the best way to stay up to date with security fixes is to follow their changelog.
+- Started working on on-host pixels to PDF conversion (dangerzone#625)
+- Looked into some CVEs that a user reported. Our understanding is that these CVEs are not critical enough to release a new version, nor do they seem to affect our software (dangerzone#666)
+- Debuged a Qubes-related issue with deeplow
+- TODO: Help with the non-blocking read on Windows
 # Monday - 2024-01-08
 
 Alex:
 - Compared compression algorithms (Gzip vs LZMA) (dangerzone#663)
-- Continue with PyMuPDF review 
+- Continue with PyMuPDF review
   * Fixed a security scanning issue
 - Continued working on packaging PySide6
   * Added CI jobs for getting the latest PySide6 version and its wheel hashes, as well as building the packages nightly
@@ -53,12 +434,12 @@ Discussion:
     - How to go about license change (due to PyMuPDF inclusion)
     - client-only dummy
       - we need python3 magic as a test dependency
-      - 
+      -
     - State of open PRs:
       * PyMuPDF branch: only security scans broken (alex will help there), and a minor lint issue.
         * We need to change the license as well.
         * We also need to close some issues (e.g., the one where the size balloons). Conclusion: We discussed this synchronously and agreed that we'd go with my suggested diff above plus adding a note about this discussion on the code. Additionally we'll test one document with and without the deflate images just as a sanity check to ensure that deflate_images in the to_bytes method does the same thing as in the pdf.save().
-      * Streaming pages branch: tests are currently broken, we need to update our 
+      * Streaming pages branch: tests are currently broken, we need to update our
 
 # Tuesday - 2023-12-20
 
