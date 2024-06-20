@@ -1,3 +1,244 @@
+## Thursday - 2024-06-20
+
+Alex:
+
+- Reviewed Alexis' PRs about CI tests for our .deb/.rpm packages
+- Sent a PR for PySide6 that silences an error for Fedora 41
+- Battling with the various PyMuPDF versions in Ubuntu/Debian for the on-host conversion PR.
+- TODO: Review Drag and Drop PR
+
+Alexis:
+
+- CI is now installing .deb and .rpm packages and doing a conversion on them
+- Found an issue about windows line endings when building the dz image, fixed it in a PR
+- TODO:
+    - Prepare the next release
+    - Review Pyside6 PR
+
+
+## Tuesday - 2024-06-18
+
+Alex:
+
+- Some roadblocks right now: some Linux version do not ship with a complete version of PyMUPDF, so some work was needed to make it work there
+- Ubuntu Jammy has two issues:
+    - muPDF is not compiled with OCR support
+    - It fails with a memory violation.
+- Seen Alexis' PRs
+
+Alexis:
+
+- Took a stab at installing the CI for installing .deb files
+- Made the drag-n-drop feature pass the CI tests
+
+## Thursday - 2024-06-13
+
+Alex:
+    
+- We merged the gVisor PR!
+- I took a look at Alexis' suggestion for detecting outdated Docker Desktop versions
+- I rebased the on-host conversion PR over the latest main branch, and tried it out on Linux and macOS
+- TODO: Create a separate issue for experimenting with a Debian-based container image: what are the build time benefits, size improvements, and if it works with the latest changes (gVisor).
+- TODO: Review the roadmap in two weeks
+
+Alexis:
+
+- Read the Drag-n-drop PR (#752) and rebased it on latest main branch
+- Prepared the work for tomorrow "sprint planning", by reading the issues that will probably go into it
+- Reviewed #834
+- Installed the new Framawork machine
+
+Discussion:
+- Issues for 0.7.0 milestone
+- Libreoffice dependency. Pandoc might be a good candidate.
+- Ideas about other ways to sandbox
+
+### 0.7.0 Milestone
+
+What we want to achieve with this release:
+
+Since January, we're trying to decouple the container from the application.
+
+- The long term goal is to let Debian and Fedora handle packaging on their side. It's not currently possible because we ship with the container directly.
+- We also have UX-related stuff, like the drag-n-drop.
+- Improving the overall security with findings from the security audit (gVisor + Mac entitlements)
+- Leave CircleCI and move to GH Actions
+
+## Tuesday - 2024-06-11
+
+Alex:
+- Polished the gVisor PR and retested across all of our platforms.
+- TODO: Didn't manage to rebase the on-host conversion PR, will do so today.
+- TODO: Take a look at #830
+- TODO: Merge the design doc PR (#815)
+
+Alexis:
+- Started working on the Docker Desktop version verification on macOS and Windows machines.
+- TODO: (Today) Push Docker Desktop version checks
+- TODO: (Today) Have a look at the segfault PR #832
+- TODO: Read the changes to the gVisor PR
+- TODO: Review the gVisor docs #815
+- TODO: Review #625
+- TODO: Review #748
+- TODO: Map the space of Docker Desktop alternatives (Colima, WSL, etc. - probably with a focus on macOS)
+
+Discussion:
+- Let's allocate a slot to put our 0.7.0 issues in a roadmap.
+  * We are down to 8 PRs, and with gVisor merged, we'll be down to just 5.
+  * Let's do it on Thursday morning
+  * Plan is to:
+    - Familiarize ourselves with our issues (can happen async)
+    - Decide on which issues should be added/removed
+    - Estimate time for each issue (velocity)
+    - Allocate people to issues
+    - Finally, draft a rough roadmap
+    - Take into account that summer is approaching, make time for maintenance tasks that always pop up
+
+- Qubes laptop
+    - Framework 13 should be good for installing Qubes, let's see.
+
+
+## Thursday - 2024-06-06
+
+Alex:
+- Started working on a gVisor presentation, and realized that I had some knowledge gaps. Read a bit more on gVisor to cover most of them.
+- While working on the presentation, I realized that we can run gVisor fully rootless, and experimented with that.
+- Sync with Alexis, where we debugged various issues, had some performance-related discussions, and talked a bit more about the dev workflow.
+- TODO: Wrap up the gVisor presentation.
+- TODO: (tentative) Rebase on-host conversion PR
+
+Alexis:
+
+- Landed "small changes": we now have less dead imports and code, and bare exceptions
+- Bumped the minimum python version to 3.9 in the pyproject.toml and to 3.8 on debian derivatives (as PySide6 is not packaged there). It allows packaging the main branch for Linux distributions
+- Pushed some changes in the way pytest fixtures are loaded, and fixed an issue in the tests (it was not using the right fixture), removing the run the tests on separate processes.
+- Synced w/ Alex on various issues, especially on setting up the dev environment properly, and debugging some podman issues.
+- Looked at ways to circumvent a podman issue which currently makes it impossible to run emulated environment when using "docker on docker" setups.
+- TODO: Have a look at the on-host conversion PR (#748)
+
+Discussion:
+
+* Next steps for Alexis
+  - 2 PRs that _could_ be reviewed: on-host conversion PR (#625) and drag-and-drop functionality (#752)
+  - 1 issue that can be tackled: outdated Docker version (#693)
+  - Map the space of Docker Desktop alternatives (Colima, WSL, etc. - probably with a focus on macOS)
+
+## Tuesday - 2024-06-04
+
+Alexis:
+- Working on the Python update, finding that PyMUPDF seems not installed in the container image.
+
+Alex:
+- Review some open PRs by Alexis, and sent some PRs that fix CI issues.
+- Made some final changes to the gVisor design doc.
+
+Discussion:
+- How to organize our work?
+  * We could have 4 week sprints, starting on Thursdays
+  * Retrospectives may not necessarily happen on a strict schedule, since we have several touchpoints within a week.
+- Why can't the Dangerzone container image find PyMuPDF?
+  * That's because they have renamed `fitz` to `pymupdf` upstream, and we didn't copy the `pymupdf` path as well.
+
+## Wednesday - 2024-05-29
+
+Alex:
+- Lined up all the necessary PRs for fixing our segfault issues on Fedora
+- Sent a PR that updates our release/signing instructions with how to sign/verify the Dangerzone source.
+- Started working again on the gVisor PR, making sure it runs on every supported platform.
+- Paired with Alexis regarding the Python 3.9 bump
+
+Alexis:
+
+- Found out my M1 mac will not be able to cut it for running a "docker in docker" setup
+- Setup a dev environment on my Linux machine
+- Checked I was able to install the fedora rpms and run a conversion on them
+- Debugging the current Python 3.9 bump PR
+
+## Monday - 2024-05-27
+
+Alex:
+- Sent the PR for the gVisor design doc and replied to some review comments (https://github.com/freedomofpress/dangerzone/pull/815)
+- Helped Alexis debug an issue with our GUI tests
+- Reviewed a PR by the Tails team that adds instructions for installing Dangerzone on their docs site (https://gitlab.tails.boum.org/tails/tails/-/merge_requests/1536)
+- TODO: Package new PySide6 version
+- TODO: Did not have time to debug the gVisor PR, gonna do so today
+- TODO: Review some PRs by Alexis: #813, #811
+
+
+Alexis:
+
+- Debugged (and fixed!) an issue with the GUI tests
+- Did a PR changing how the test fixtures are used
+- Did a PR removing dead code and imports
+- Started working on Python version bump
+- Continued reading design documents
+- Reviewed some PRs by AlexP: #590, #815
+- TODO: continue the work on python version bump
+- TODO: Setup GPG keys for alexis@freedom.press and use this as my identity for DZ
+- TODO: Setup podman to work with OSX and dev_scripts/env.py
+
+Discussion:
+- How to handle merging dependabot PRs (really, any PR)
+  * Continue merging the same way as we are doing thus far. Might be worth going down the merge queue.
+
+## Thursday - 2024-05-23
+
+Alex:
+- Writing a design document for gVisor. Along with this PR, I'll add some design documents for update notifications, and for Dangerzone environments.
+- We need to fix an issue with our container image builds. They fail due to an updated Alpine Linux image.
+- Progress on the Tails front
+- TODO: Review the almet PR for various chores
+- TODO: Debug the gVisor PR
+
+deeplow:
+    - TODO check comments on on-host conversion PR
+    - TODO review UX designs
+    - TODO continue drag-and-drop exploration
+
+Alexis:
+
+- First week :-)
+- Reading a bunch of issues about packaging, and about PyMuPDF
+- Reading the current codebase
+- Currently working on a PR with minor changes on the codebase
+- Setup my development environment
+- TODO: 780 issue on github (PySide6 no longer supports Python 3.8)
+
+## Wednesday - 2024-03-27
+
+Alex:
+- Updated the Dangerzone hiring exercise with some container-related questions.
+- Looked into CVE-2024-28757, which doesn't seem to affect us.
+- Merged a PR that fixes our failing nightly builds, due to a PyMuPDF regression (dangerzone#753)
+- Lots of UX discussions
+- Investigated into a timeout issue, but still haven't found the culprit (https://github.com/freedomofpress/dangerzone/issues/749)
+- TODO: Make fixes on on-host conversion PR
+- TODO: Publish PySide6 6.6.3
+- TODO: Review drag-and-drop PR
+
+Deeplow:
+- Open Drag and Drop PR
+- TODO On-host PR: Not including tessdata in our packages or userns=0
+- TODO Review new designs
+- TODO prune large tests and find document with multimedia
+
+## Wednesday - 2024-03-20
+
+Alex:
+- TODO: F39 - Timeout
+- TODO: Follow up on on-host PR comments
+
+deeplow:
+    - TODO check comments on on-host conversion PR
+    - TODO review UX designs
+    - TODO continue drag-and-drop exploration
+
+Discussions:
+    - implementation chocies for drag-and-drop exploration
+    - UX feedback
+
+---
+
 ## Wednesday - 2024-03-13
 
 Alex:
