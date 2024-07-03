@@ -1,3 +1,41 @@
+## Thursday - 2024-06-27
+
+Alex:
+- Reviewed the changelog PR
+- Debugged a Docker-related issue on macOS, where gVisor could not execute due to an older seccomp policy.
+  * Created an is&sue for the above (#846) and sent a PR.
+- Looked into the new PyMuPDF wheels for musl environments, and found out that they don't work in ARM architectures (see issue #850).
+  * I have a draft PR for that (#851), which has to wait until PyMuPDF adds the neccessry wheels for aarch64.
+- Currently performing QA on Qubes and Fedora 40
+
+Alexis:
+- Started drafting a release on the Apple Silicon machine
+- Reviewed Alex_P PR about using custom seccomp profiles on some specific Docker Desktop versions (see above)
+- Bumped python to 3.12 for Windows and macOS build, finding some bumps in the road.
+
+## Tuesday - 2024-06-25
+
+Alex:
+- Reviewed the Drag and Drop PR on Windows, Linux, and Qubes
+- Quick review of some PRs that Alexis sent for 0.7.0
+- Did some extra tests for the on-host conversion PR on some more Linux platforms
+- TODO: Review the updated changelog
+
+Alexis:
+- Started preparing the release
+
+Discussion:
+    - How should we automate/simplify the CHANGELOG generation ? We should add a rule on the CI which asks for a CHANGELOG entry before merge.
+    - We'll tag the `0.7.0`, and not have a `0.7.0-rc` for now
+    - Next steps for 0.7.0:
+      * QA for the different platforms. Let's divide them between us!
+          * macOS intel (apyrgio)
+     * fedora (apyrgio)
+     * Qubes (apyrgio)
+     * Windows (apyrgio / almet)
+     * macOS arm (almet)
+     * ubuntu (almet), using the `qa.py` script.
+
 ## Thursday - 2024-06-20
 
 Alex:
@@ -34,7 +72,7 @@ Alexis:
 ## Thursday - 2024-06-13
 
 Alex:
-    
+
 - We merged the gVisor PR!
 - I took a look at Alexis' suggestion for detecting outdated Docker Desktop versions
 - I rebased the on-host conversion PR over the latest main branch, and tried it out on Linux and macOS
