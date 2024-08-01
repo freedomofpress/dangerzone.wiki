@@ -1,3 +1,20 @@
+## Monday - 2024-07-08
+
+We've had a chat where we discussed the following actions.
+
+For the release, we're waiting for the host to be back online, and we will perform the updates afterwards. We want to rebuild our assets for the following reasons:
+1. Certifi (which bundles CA certificates) has issued a new version where they remove the GLOBALTRUST CA (see https://groups.google.com/a/mozilla.org/g/dev-security-policy/c/XpknYMPO8dI?pli=1 for more context)
+2. There is a CVE about SSL, which doesn't affect us directly, but we will take the opportunity to upgrade the container in order to build more trust.
+
+About the release, the next course of actions for us will be:
+
+- @apyrgio will do the releases for Windows and MacOS intel.
+- @almet will do the releases for the different flavours of Linux.
+
+We've also discussed more broadly about the security considerations of trusting external CAs.
+
+@almet will create an issue about trusting external CAs, where more context will be provided.
+
 ## Thursday - 2024-06-27
 
 Alex:
