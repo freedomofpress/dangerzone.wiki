@@ -1,3 +1,110 @@
+## Monday - 2024-09-09
+
+- Should we have a release out?
+
+    - We probably don't have to issue a release right now, but we should prepare for the October 15th date.
+    - Independent containers might be for the release after it.
+
+- We should be able to bring everything listed in the 0.8.0
+- Should we go ahead and include orbstack and colima in 0.8.0 : Yes.
+- About seccomp filters:
+  * Most likely, we should follow Etienne's approach and just ship a seccomp filter that accomodates gVisor.
+- About Docker Desktop alternatives:
+  * Let's not "bless" an altnernative for the time being, but just fix the seccomp issue. If we do so, most likely the rest of the alternatives will work.
+  * After that, we should look closer into alternatives, and ideally "bless" an open-source one.
+  
+Alexis:
+- TODO: (Pair) Work on the CI failures
+- TODO: Change the architecture to all on the pybuild branch
+- TODO: Once CI is green, merge the pending PRs
+- TODO: Reproduce the colima errors and find a solution for it 
+- TODO: Move to CircleCI
+
+Alex:
+- TODO: Pair with Alexis to find out the reason behind the CI failures
+- TODO: Explain and silence the libexpat CVEs
+- TODO: Test the on-host conversion PR with a vendored PyMuPDF
+- TODO: Check if Etienne's DirectFS PR hurts our performance
+- TODO: Inform internally about CVE direction and open discussion for independent container updates
+- TODO: Review container runtime detection PR
+
+#### CircleCI issue debug
+
+1. It seems that Podman returns 126 error code at some point. Our Dangerzone module assumes that 126 is thrown by qrexec, and therefore returns a Qubes-related error. We need to fix this.
+
+## Wednesday - 2024-09-04
+
+### How should we handle the CVEs generally speaking? When to get other people involved?
+
+The current way of doing things is that we should look at CRITICAL CVEs. Beforehand, we weren't looking at the other ones. AlexP is also looking at HIGH as well.
+
+When do we involve people?
+
+- Create an issue on a private repo and ping people on the signal group.
+  * Every issue in the private repo will become public at some point, once our initial assessment is done.
+- It's better to escalate more than less
+
+What about medium CVEs that happen to affect us?
+
+Alex: I think that it's possible that we encounter a poorly-graded CVE at some point. At the same time, this will probably happen with the same frequency as zero-days discovered by attackers. For example, I'm always worried that LibreOffice has a zero-day RCE that renders all the other CVEs moot. So, because we have little manpower, I think it's best to spend our energy in doing two things; updating the container image more frequently, and having a srtonger sandbox. We have done done the latter with gVisor, and we should work on the former ASAP.
+
+Alexis: Would like more context on that. Not sure if we can trust the level of CVEs, given that I've seen medium CVEs with RCEs. One other issue is how distros handle CVEs. Alpine does not patch packages, but just builds the latest release by the upstream. Debian on the other hand, does provide patches for packages, so that's another factor to consider.
+
+Proposal:
+* Existing CVEs < 2024:
+  - At some point assess the old ones. A quick assessment is to ignore any CVE that's before 2024, and does not have a fix.
+  - Else, we can have a list of old CVEs we want to assess per week, and have a final conclusion.
+  - If we choose to ignore a CVE, we will add an explanation in grype.yaml.
+* Existing and new CVEs >= 2024:
+  - We can ignore the Low severity ones (ask Giulio -- what are the hints we need to look at?)
+  - Assess the rest of the CVEs, on a case-by-case basis. We believe that the rate is not fast enough, and we have some time to assess them.
+  - We have a reminder for assessing CVEs every week.
+* CI:
+  - We can decide in the future if we will lower the alert threshold of our security scans from Critical -> High. This will depend on the rate our container image accumulates High severity CVEs.
+
+
+### How do we keep track of what we did? I wasn't sure what was already reviewed, apart from what was in the grype ignore list.
+
+This is fixed by writing down our assessment in our private repository.
+
+### Should we upgrade Java? Currently we're using openjdk 8 which is a bit old. (it's not directly related, but probably worth discussing)
+
+Apparently there are no known blockers to upgrade java. At the same time, it seems it's needed only for two things:
+1. Rendering xls documents: https://github.com/freedomofpress/dangerzone/issues/315
+   * Wait a second, this looks like a font issue. OpenJDK does install fonts-dejavu. Also, LibreOffice does not seem to require Java to function. Could it be that we need it just for the font dependency?
+2. The H2O extension, which is important for our South Korean users.
+
+### General discussion on container updates. How should we do this?
+
+- Discussion about how do deal with supporting different versions 
+
+
+## Monday - 2024-09-02
+
+Post-summer updates:
+    
+@almet:
+- Took a look at a Java CVE. Turns out (we think) it was not a critical CVE, but we need to find a way to do independent container updates soon.
+- Worked on finding an alternative to building Debian packages.
+- Sent a PR for using pre-built PyMuPDF libraries.
+- Cross-team chat on potential synergy between SD client and Dangerzone:
+  * https://github.com/freedomofpress/securedrop-client/issues/2177#issuecomment-2321556358
+- Worked on proper error messages for Dangerzone on Linux (s/Docker/Podman/)
+- Currently working on the CircleCI -> GitHub
+- TODO: Fix the failing PRs on Fedora 40
+- TODO: Fix Debian trixie not building because podman is missing
+
+@apyrgio:
+- My review backlog is:
+   * https://github.com/freedomofpress/dangerzone/pull/901
+   * https://github.com/freedomofpress/dangerzone/pull/905
+   * https://github.com/freedomofpress/dangerzone/pull/902
+   * https://github.com/freedomofpress/dangerzone/pull/904
+   * https://github.com/freedomofpress/dangerzone/pull/906
+- Been working on the gVisor blog post, and I want to wrap it up soon.
+- I want to polish the issue for the on-host conversion, explain why we need this, and how we can circumvent the troublesome PyMuPDF situation on Debian.
+- Moonshot: I'd like draft what it would take to provide independent container updates for Dangerzone **as is**, since this will open up so many possibilities.
+
 ## Monday - 2024-07-08
 
 We've had a chat where we discussed the following actions.
