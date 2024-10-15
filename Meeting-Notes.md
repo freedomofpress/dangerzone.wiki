@@ -4,36 +4,36 @@
 
 Done:
 
-    - Reviews for on host conversion + Pymupdf vendorizing
-    - Added tests for #193 (PR to come). I changed the approach in the middle and this is now mocking subprocess.popen
-    - Merged the github issue templates
-    - Debug session with @apyrgio, finding out why colima wasn't working.
+- Reviews for on host conversion + Pymupdf vendorizing
+- Added tests for #193 (PR to come). I changed the approach in the middle and this is now mocking subprocess.popen
+- Merged the github issue templates
+- Debug session with @apyrgio, finding out why colima wasn't working.
 
 
 Todo:
 
-    - [ ] Finish #193 and propose a PR
-    - [ ] Continue on the design document and explorations around independent container updates
-    - [ ] Create the issue about using click + argparse
-    - [ ] Release the Ubuntu 24.10 deb
+- [ ] Finish #193 and propose a PR
+- [ ] Continue on the design document and explorations around independent container updates
+- [ ] Create the issue about using click + argparse
+- [ ] Release the Ubuntu 24.10 deb
 
 
 ### Alex (@apyrgio)
 
 Done:
-    - Final review of #939 (#941 is blocked on the on-host conversion PR)
-    - A few more changes on #940 (vendor PyMuPDF) and #748 (on-host conversion)
-    - Debug session with Alexis about Colima
-    - Collected some highlights of Dangerzone for 2024
+- Final review of #939 (#941 is blocked on the on-host conversion PR)
+- A few more changes on #940 (vendor PyMuPDF) and #748 (on-host conversion)
+- Debug session with Alexis about Colima
+- Collected some highlights of Dangerzone for 2024
 
 Todo:
-    - [x] Fix the xvfb issue in our tests
-    - [ ] Send a PR for our release instructions about RCs/betas
-    - [ ] Release a Fedora 41 RPM
-    - [ ] Add logger to dangerzone/__init__.py, and merge the PR for vendoring PyMuPDF
-    - [ ] Finalize some additions to the on-host conversion PR, based on Alexis' comments
-    - [ ] Check merge queue feature in GitHub (leftover from last week)
-    - [ ] Check internally if we can alleviate our Windows release pains by using SignPath and signing on a GitHub actions pipeline (leftover from last week)
+- [x] Fix the xvfb issue in our tests
+- [ ] Send a PR for our release instructions about RCs/betas
+- [ ] Release a Fedora 41 RPM
+- [ ] Add logger to dangerzone/__init__.py, and merge the PR for vendoring PyMuPDF
+- [ ] Finalize some additions to the on-host conversion PR, based on Alexis' comments
+- [ ] Check merge queue feature in GitHub (leftover from last week)
+- [ ] Check internally if we can alleviate our Windows release pains by using SignPath and signing on a GitHub actions pipeline (leftover from last week)
 
 ### Discussion points
 
@@ -85,17 +85,19 @@ Todo:
 ### Alexis (@almet)
 
 Done:
-    - Added a PR adding a `--debug` flag to `dangerzone-cli`
-    - Progress on #193 (Container installation error).Started writing tests
-    - Did a bit of research around #745 (Research on Independent container updates) to better understand the landscape around image signing. Started drafting a design document.
-    - Reviewed Bump H2ORestart to version 0.6.6 #943
-    - Reviewed Preparations for the on-host conversion PR #932
-    - Updated #920 according to feedback (GH issue templates)
+
+- Added a PR adding a `--debug` flag to `dangerzone-cli`
+- Progress on #193 (Container installation error).Started writing tests
+- Did a bit of research around #745 (Research on Independent container updates) to better understand the landscape around image signing. Started drafting a design document.
+- Reviewed Bump H2ORestart to version 0.6.6 #943
+- Reviewed Preparations for the on-host conversion PR #932
+- Updated #920 according to feedback (GH issue templates)
 
 Todo:
-    - Continue research on #745
-    - Add tests to #193 and propose PR for review
-    - Review Perform on-host conversion for the pixels to PDF stage #748
+
+- Continue research on #745
+- Add tests to #193 and propose PR for review
+- Review Perform on-host conversion for the pixels to PDF stage #748
 
 ### Alex (@apyrgio)
 
@@ -140,31 +142,32 @@ Todo:
 ### Alexis (@almet)
 
 Done:
-    - [x] Shiped the move to github actions
-    - [x] Reviewed https://github.com/freedomofpress/dangerzone/pull/932
-    - [x] Merged https://github.com/freedomofpress/dangerzone/pull/926
-    - [x] Created an issue about nightly builds, publishing the artifacts is "just there".
-    - [x] Created a PR for the issue templates
-    - Drafted a working solution for https://github.com/freedomofpress/dangerzone/issues/193 (applied @apyrgio changes + some work on top), needs more testing and we should be good to go
-    - Had another look at why dz is not working on colima on OSX over the course of the weekend, slow progress there.
+
+- [x] Shiped the move to github actions
+- [x] Reviewed https://github.com/freedomofpress/dangerzone/pull/932
+- [x] Merged https://github.com/freedomofpress/dangerzone/pull/926
+- [x] Created an issue about nightly builds, publishing the artifacts is "just there".
+- [x] Created a PR for the issue templates
+- Drafted a working solution for https://github.com/freedomofpress/dangerzone/issues/193 (applied @apyrgio changes + some work on top), needs more testing and we should be good to go
+- Had another look at why dz is not working on colima on OSX over the course of the weekend, slow progress there.
     
 TODO:
-    - [ ] Add tests for the #193 fix
-    - [ ] Research / spec for independent container updates
 
-        - Summarize what is the direction we want to follow, + technical proposal
-
+- [ ] Add tests for the #193 fix
+- [ ] Research / spec for independent container updates
+     - Summarize what is the direction we want to follow, + technical proposal
 
 ### Alex (@apyrgio):
-    - [x] Helped a bit with the GitHub actions migration PR (mainly to fix some Debian packages issues)
-    - Rebased the on-host conversion PR on top of the latest main branch
-    - TODO:
-        - [x] Reply to Alexis' review comments on #932 and ideally merging it.
-        - [x] Review GitHub issue templates PR.
-        - [ ] Check merge queue feature in GitHub
-        - [x] Send a PR that just vendors PyMuPDF
-        - [ ] Check internally if we can alleviate our Windows release pains by using SignPath and signing on a GitHub actions pipeline.
-        - [χ] Allocate a slot to debug Colima issues. Not the highest priority, but something to have in mind.
+
+- [x] Helped a bit with the GitHub actions migration PR (mainly to fix some Debian packages issues)
+- Rebased the on-host conversion PR on top of the latest main branch
+- TODO:
+    - [x] Reply to Alexis' review comments on #932 and ideally merging it.
+    - [x] Review GitHub issue templates PR.
+    - [ ] Check merge queue feature in GitHub
+    - [x] Send a PR that just vendors PyMuPDF
+    - [ ] Check internally if we can alleviate our Windows release pains by using SignPath and signing on a GitHub actions pipeline.
+    - [x] Allocate a slot to debug Colima issues. Not the highest priority, but something to have in mind.
 
 ### Discussion
 
@@ -175,47 +178,48 @@ TODO:
 Release of 0.7.1 is out. Let's focus on what's next on the 0.8.0 series.
 
 Preparation for the team meeting tonight. Items to discuss:
-    - On host conversion: #625
-    - GHA migration: #674
-    - Container install failure: #193 <-- I believe we should do this one, basically adding debug logs
-    - GHI templates 
-    - Should we support podman Desktop ?
 
+- On host conversion: #625
+- GHA migration: #674
+- Container install failure: #193 <-- I believe we should do this one, basically adding debug logs
+- GHI templates 
+- Should we support podman Desktop ?
         - In addition to Docker Desktop? One way is to move from one to the other. Should we deprecate the support somehow?
 
-    - Would release notes be enough?
-
-    - Should we display a notification to the users?
-
-    - Maybe it's possible to bundle podman, that would be the ideal solution.
-
+- Would release notes be enough?
+- Should we display a notification to the users?
+- Maybe it's possible to bundle podman, that would be the ideal solution.
 
 Discussion about using uv:
     - might speedup the installation
 
 TODOS:
 Alexis (@almet):
-    - [ ] Let's ship this move to github actions!
-    - [ ] Review https://github.com/freedomofpress/dangerzone/pull/932
-    - [ ] Merge https://github.com/freedomofpress/dangerzone/pull/926
-    - [ ] Create an issue about nightly builds, publishing the artifacts is "just there".
-    - [ ] Create a PR for the issue templates
-    - [ ] Propose a solution for https://github.com/freedomofpress/dangerzone/issues/193
+
+- [ ] Let's ship this move to github actions!
+- [ ] Review https://github.com/freedomofpress/dangerzone/pull/932
+- [ ] Merge https://github.com/freedomofpress/dangerzone/pull/926
+- [ ] Create an issue about nightly builds, publishing the artifacts is "just there".
+- [ ] Create a PR for the issue templates
+- [ ] Propose a solution for https://github.com/freedomofpress/dangerzone/issues/193
 
 Alex (@apyrgio):
-    - Final review of the GitHub actions PR
-      * Also, add some commits from 0.7.1 testing
-    - Fix Debian packaging on main (update the changelog to 0.7.1)
-    - Rebase on-host conversion PR based on the merged PRs
-    - Check merge queue feature in GitHub
+
+- Final review of the GitHub actions PR
+  * Also, add some commits from 0.7.1 testing
+- Fix Debian packaging on main (update the changelog to 0.7.1)
+- Rebase on-host conversion PR based on the merged PRs
+- Check merge queue feature in GitHub
 
 For later:
-    - WIX migration (windows installer)
+
+- WIX migration (windows installer)
     
 
 # Monday - 2024-09-30
 
 Alex:
+
 - Updated the gVisor design doc, to reflect the most recent developments.
 - Generated an SBOM for Dangerzone
 - Followed up on some user issues, and found out that Dangerzone is affected by some recent Docker updates
