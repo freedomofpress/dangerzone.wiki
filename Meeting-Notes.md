@@ -1,3 +1,329 @@
+## Monday - 2024-10-14
+
+### Alexis (@almet)
+
+Done:
+
+    - Reviews for on host conversion + Pymupdf vendorizing
+    - Added tests for #193 (PR to come). I changed the approach in the middle and this is now mocking subprocess.popen
+    - Merged the github issue templates
+    - Debug session with @apyrgio, finding out why colima wasn't working.
+
+
+Todo:
+
+    - [ ] Finish #193 and propose a PR
+    - [ ] Continue on the design document and explorations around independent container updates
+    - [ ] Create the issue about using click + argparse
+    - [ ] Release the Ubuntu 24.10 deb
+
+
+### Alex (@apyrgio)
+
+Done:
+    - Final review of #939 (#941 is blocked on the on-host conversion PR)
+    - A few more changes on #940 (vendor PyMuPDF) and #748 (on-host conversion)
+    - Debug session with Alexis about Colima
+    - Collected some highlights of Dangerzone for 2024
+
+Todo:
+    - [x] Fix the xvfb issue in our tests
+    - [ ] Send a PR for our release instructions about RCs/betas
+    - [ ] Release a Fedora 41 RPM
+    - [ ] Add logger to dangerzone/__init__.py, and merge the PR for vendoring PyMuPDF
+    - [ ] Finalize some additions to the on-host conversion PR, based on Alexis' comments
+    - [ ] Check merge queue feature in GitHub (leftover from last week)
+    - [ ] Check internally if we can alleviate our Windows release pains by using SignPath and signing on a GitHub actions pipeline (leftover from last week)
+
+### Discussion points
+
+- Tooling: We currently use overlapping projects in different parts of the code (for instance `click` and `argparse`). Should we use the same tools everywhere? Can it be click and requests everywhere?
+  * ... or the other way around?
+  * Why do so in the first place? Uniform tooling, one way to do things. Better in terms of tracking dependencies. Some options are simpler.
+  * What if the alternative is a standard library one? Stable API, could be a tad better now. Could work for simple tasks. No need for a package manager.
+  * Side effect of using the same libraries for all scripts and code: Need for package manager for running the scripts, install dev deps, maybe add an extra step in our GitHub actions.
+    - (@apyrgio) If we make our users enter a Python env to run our build scripts, what will happen when packaging a .deb / .rpm? What if the distro needs a Python package bundled with rpm/apt, and our Python environment does not include it? May be a far-fetched concern...
+    - Should we replace click with argparse in our main code? Alexis uses click nowadays, Alex probably has as well recently, and click was Micah's original choice. So let's stick with it.
+    - Next steps:
+        * Create an issue for this (uniformization of utils)
+        * Tag it as a "good first issue"
+        * Check with a CI test that having a Poetry environment for our dev scripts works
+        * Then, allocate some time to replace urllib with requests and argparse with click.
+- Tests: Our tests currently break when we setup xvfb.
+
+    - Should we use pytest-xfvb ?
+    - Looks like an issue in the Azure APT archive that GitHub actions is using
+    - Also there is a github action to setup-xvfb (https://github.com/marketplace/actions/setup-xvfb)
+
+- Linux platforms support: Maybe update our release instructions to check not only if our supported distros have new versions out, but also if they have release candidates out as well, so that we can be prepared.
+
+    * We had the following discussion a few months ago:
+    Track upcoming distros and open a ticket when there's a pre-release version of a supported distro, e.g., "Support Debian trixie"
+    Add row to CI testing matrix
+    Manual QA
+    Monitor: Fedora, Debian, Ubuntu release and prerelease dates
+    Ticket for supporting a new version would typically be closed _after_ the Linux distribution's stable release, but decoupled from Dangerzone releases
+    To check -- can we automate alerting for new versions / vs. monthly reminders?
+
+    * Next steps:
+    - Monthly reminder for finding out upcoming releases for Fedora, Ubuntu, and Debian.
+    - Update our release instructions to say that we should check about EOL distros, new distros, **and** RCs / betas.
+    - If a release is up and coming (RC or beta), we should:
+    * Add it in our QA and create packages for it.
+    * If QA passes, release a .deb/.rpm package for it, unless there's a Dangezone release about to get out soon.
+    - Turn the above into an issue for 0.8.0 milestone.
+
+- Fedora release is out, add support for it :-)
+
+    * Inform the user about it
+    * Add QA for it, create a package from our 0.7.1 branch (and container image)
+    * Do the same for Ubuntu 24.10, which came out 
+
+
+## Wednesday - 2024-10-09
+
+### Alexis (@almet)
+
+Done:
+    - Added a PR adding a `--debug` flag to `dangerzone-cli`
+    - Progress on #193 (Container installation error).Started writing tests
+    - Did a bit of research around #745 (Research on Independent container updates) to better understand the landscape around image signing. Started drafting a design document.
+    - Reviewed Bump H2ORestart to version 0.6.6 #943
+    - Reviewed Preparations for the on-host conversion PR #932
+    - Updated #920 according to feedback (GH issue templates)
+
+Todo:
+    - Continue research on #745
+    - Add tests to #193 and propose PR for review
+    - Review Perform on-host conversion for the pixels to PDF stage #748
+
+### Alex (@apyrgio)
+
+Done:
+    - Merged the first PR that I sent in preparation for the on-host conversion feature (https://github.com/freedomofpress/dangerzone/pull/932)
+    - Sent the second PR towards adding the on-host conversion support feature (https://github.com/freedomofpress/dangerzone/pull/940). This time, it's about vendoring the latest PyMuPDF package in Dangerzone, when building our Debian packages.
+    - Merged an outstanding contributor PR that handled illegal filenames (https://github.com/freedomofpress/dangerzone/pull/942)
+    - Sent and merged a PR for an outdated H2ORestart plugin (the one we use so that South Koreans can convert .hwp files)
+      * It seems that our CI has stopped failing since then.
+    - Started reviewing two PRs by Alexis (GH issue templates, --debug flag in dangerzone-cli
+    - Tidied up and polished the on-host conversion PR (https://github.com/freedomofpress/dangerzone/pull/748), so that it's ready for review once more.
+
+Todo:
+    - [x] Final review of the two outstanding PRs by Alexis (#941, #939)
+    - [ ] Reply and hopefully merge the PR for vendoring PyMuPDF.
+    - [ ] Check merge queue feature in GitHub (leftover from last week)
+    - [ ] Check internally if we can alleviate our Windows release pains by using SignPath and signing on a GitHub actions pipeline (leftover from last week)
+    - [x] Collect noteworthy stories for Dangerzone for our annual impact report
+    
+#### Discussion
+
+- About #745:
+    * Alexis would like to check the container signing landscape first, before committing on handling the signing stuff on our own.
+    * What we want seems pretty simple, so maybe we can reuse something that is out there.
+- Impact report!
+  * We should list the highlights of 2024 for the Dangerzone project. The ones that would interest our backers should go to our impact report. The rest may be helpful for (see below)
+  * Idea to also publish part of it as a blogpost on dangerzone.rocks
+- Possible metrics for on-host conversion PR
+  * Container image size. 680MiB -> 490MiB (!!)
+  * The application size. Currently it stays the same (maybe except for Linux)
+  * OCR performance: how faster is it for Windows and macOS users?
+  * Test coverage: are more tests failing right now (large tests)?
+  * Complexity: One less container, no more mounts and pixels as files, more inline with Qubes.
+  * Not metrics, but:
+      - We need to change our documentation
+      - Make language packs in Linux into suggests (or recommends), which would help Tails as well.
+- Should we include macOS entitlements (https://github.com/freedomofpress/dangerzone/pull/639) once we merge the on-host conversion PR?
+  * Let's check if they work, on top of the on-host conversion PR. If we can create a .dmg and install it on a macOS system, maybe it's worth merging it.
+
+## Monday - 2024-10-07
+
+### Alexis (@almet)
+
+Done:
+    - [x] Shiped the move to github actions
+    - [x] Reviewed https://github.com/freedomofpress/dangerzone/pull/932
+    - [x] Merged https://github.com/freedomofpress/dangerzone/pull/926
+    - [x] Created an issue about nightly builds, publishing the artifacts is "just there".
+    - [x] Created a PR for the issue templates
+    - Drafted a working solution for https://github.com/freedomofpress/dangerzone/issues/193 (applied @apyrgio changes + some work on top), needs more testing and we should be good to go
+    - Had another look at why dz is not working on colima on OSX over the course of the weekend, slow progress there.
+    
+TODO:
+    - [ ] Add tests for the #193 fix
+    - [ ] Research / spec for independent container updates
+
+        - Summarize what is the direction we want to follow, + technical proposal
+
+
+### Alex (@apyrgio):
+    - [x] Helped a bit with the GitHub actions migration PR (mainly to fix some Debian packages issues)
+    - Rebased the on-host conversion PR on top of the latest main branch
+    - TODO:
+        - [x] Reply to Alexis' review comments on #932 and ideally merging it.
+        - [x] Review GitHub issue templates PR.
+        - [ ] Check merge queue feature in GitHub
+        - [x] Send a PR that just vendors PyMuPDF
+        - [ ] Check internally if we can alleviate our Windows release pains by using SignPath and signing on a GitHub actions pipeline.
+        - [χ] Allocate a slot to debug Colima issues. Not the highest priority, but something to have in mind.
+
+### Discussion
+
+- Colima: We have checked disabling AppArmor and there was no improvement.
+
+## Wednesday - 2024-10-02
+
+Release of 0.7.1 is out. Let's focus on what's next on the 0.8.0 series.
+
+Preparation for the team meeting tonight. Items to discuss:
+    - On host conversion: #625
+    - GHA migration: #674
+    - Container install failure: #193 <-- I believe we should do this one, basically adding debug logs
+    - GHI templates 
+    - Should we support podman Desktop ?
+
+        - In addition to Docker Desktop? One way is to move from one to the other. Should we deprecate the support somehow?
+
+    - Would release notes be enough?
+
+    - Should we display a notification to the users?
+
+    - Maybe it's possible to bundle podman, that would be the ideal solution.
+
+
+Discussion about using uv:
+    - might speedup the installation
+
+TODOS:
+Alexis (@almet):
+    - [ ] Let's ship this move to github actions!
+    - [ ] Review https://github.com/freedomofpress/dangerzone/pull/932
+    - [ ] Merge https://github.com/freedomofpress/dangerzone/pull/926
+    - [ ] Create an issue about nightly builds, publishing the artifacts is "just there".
+    - [ ] Create a PR for the issue templates
+    - [ ] Propose a solution for https://github.com/freedomofpress/dangerzone/issues/193
+
+Alex (@apyrgio):
+    - Final review of the GitHub actions PR
+      * Also, add some commits from 0.7.1 testing
+    - Fix Debian packaging on main (update the changelog to 0.7.1)
+    - Rebase on-host conversion PR based on the merged PRs
+    - Check merge queue feature in GitHub
+
+For later:
+    - WIX migration (windows installer)
+    
+
+# Monday - 2024-09-30
+
+Alex:
+- Updated the gVisor design doc, to reflect the most recent developments.
+- Generated an SBOM for Dangerzone
+- Followed up on some user issues, and found out that Dangerzone is affected by some recent Docker updates
+  * Started working on a hotfix branch.
+- Sent a separate PR to pave the way for the on-host conversion PR.
+- Reviewed GitHub actions PR
+- Reviewed a PR for migrating to Wix v5
+
+Alexis:
+
+- Spent some time trying to advance the situation for supporting colima
+- Tried Podman Desktop on OSX, it works
+- Merged #906 - Wrong container runtime detection on Linux
+- Started updating the "migrate to GH actions" branch: https://github.com/freedomofpress/dangerzone/pull/907
+
+We've seen new reports about issues with Docker piling-up, what could have we done differently / how did we found the issue?
+
+- @apyrgio installed a fresh docker desktop on windows, and found out the problem, which was another occurence of https://github.com/freedomofpress/dangerzone/issues/919#issuecomment-2377844710.
+
+Discussion about the current situation where we have a few bugs requiring us to to a 0.7.1 release:
+    - What is the fix? Add two lines about the two IDS in the image-id.txt file
+    - What is the proper fix? We want to have a separate issue about tracking another ways to reference the image (maybe moving away from IDs and using signatures + specific labels we control ?) https://github.com/freedomofpress/dangerzone/issues/745
+
+Let's have a post mortem discussion after this 0.7.1 bugfix release.
+
+# Wednesday - 2024-09-18
+
+Alex:
+- Re-reading the gVisor blog post, answering to comments by readers
+- Reviewed #906 (container runtime detection)
+  * While reviewing it, I semi-implemented a solution to #193. I can send a PR once merged.
+  * I'd definitely like to add some GUI tests though
+- Merged a small PR by a contributor (#916)
+- Started reviewing #907 (CircleCI to GitHub actions)
+- Sent a Debian bug report for PyMuPDF
+- TODO:
+  * Help Windows user (#922)
+  * Review #909
+  * Check Erik's PR for the gVisor blog post
+  * Update the gVisor design document with some extra changes (container_engine_t for starters)
+  * Finish the review of #907
+  * Rebase on-host conversion on top of #907
+
+Alexis:
+
+- Continued working on the Github Actions migration.
+- Read user reseach on DZ
+- Included feedback on #906 (container runtime detection)
+- Helped figure out what was the problem for M1 mac users with Docker Desktop not working.
+
+TODO:
+    - Merge #906 as soon as CI is back to green (after the brownout, this aftn)
+    - Finish the work on CI migration to Github.
+    - #865 - Have a look at why Colima isn't working
+    - (Low priority) Check if it's possible to remove Java from our container image and use fonts instead
+
+Discussion points:
+
+- Github CI migration / questions
+
+# Monday - 2024-09-16
+
+- When should we meet?
+
+    - Monday: 10am :fr / 11am :greece
+
+    - Wednesday: 10am :fr / 11am :greece
+
+- Quick point on the contributors / users asking for help
+
+    - Say to them that we don't know what's going on and we'll add some debug information
+
+- Planning / What's next?
+
+Alex:
+- Found CI issue with Alexis
+- Silenced the libexpat CVEs
+- Tested the on-host conversion PR with a vendored PyMuPDF, and it works
+- Checked if Etienne's DirectFS PR hurts our performance. We have a small slow-down, but other than that, we should be fine.
+- Worked on the diagrams for gVisor blog post and resolved some internal comments
+- TODO: Review container runtime detection PR
+- TODO: Fix the CI situation on on-host conversion PR.
+- TODO: Send the next round of the on-host conversion PR.
+- TODO: Publish the gVisor blog post
+
+
+Alexis:
+- Quick follow-up on the libexpat CVE
+- Pair-Debugged why the CI were failing on Fedora 40 and Debian Trixie, updated the runners as a result
+- Updated and merged issues:
+
+    - #901 - Replace stdeb in favor of modern Debian packaging tools
+
+    - #902 - Use PyMuPDF wheels for non-ARM architectures
+
+    - #904 - Do not throw on malformed Desktop Entries on Linux
+
+- Updated #905 - runtime detection and display errors to the user
+- Started working on migrating to Github Actions for the CI
+- Proofread the gVisor x Dangerzone blogpost
+
+TODO:
+    - Continue the work on CI migration to Github, trying out Github Container Registry
+    - #865 - Have a look at why Colima isn't working
+    - Read some research that was done about DZ usage
+    - (Low priority) Check if it's possible to remove Java from our container image and use fonts instead
+
+
 ## Monday - 2024-09-09
 
 - Should we have a release out?
