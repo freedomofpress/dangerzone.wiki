@@ -1,3 +1,156 @@
+## Monday - 2024-11-04
+
+We're currently in release / QA mode, and are making progress there.
+The progress can be followed by looking the issue here https://github.com/freedomofpress/dangerzone/issues/973
+
+### Alexis (@almet)
+
+Done:
+
+- Completed QA on MacOS M1
+- Pre-release tasks (populating the changelog, bumping the version, etc)
+
+Todo:
+
+- [ ] Remove DirectFS from the changelog
+- [ ] Do QA on Fedora
+- [ ] Do QA on Ubuntu LTS
+- [ ] Prepare the release notes
+
+### Alex (@apyrgio)
+
+Done:
+
+- Reviewed several pre-release PRs that Alexis sent
+- Tested Dangerzone on Tails, found a gVisor issue. We have a workaround for that by re-enabling DirectFS
+- Completed Dangezone QA on Qubes
+- Almost done with Dangerzone QA on Windows and Intel macOS
+
+Todo:
+
+- [ ] Test the latest cx-Freeze wheel by the author
+- [ ] Finalize QA on Windows and Intel macOS
+- [ ] Push fixes from Qubes and Windows QA on the `0.8.0-post-release-changes` branch
+- [ ] Do one last test on Tails with the .deb package we are about to publish
+
+### Discussion points
+
+- Lots of the QA time is invested in actually fixing the platform where we run the QA on (e.g., out of space issues). It would be nice to build the artifacts automatically in some place else, but reproducibility is important.
+
+## Tuesday - 2024-10-29
+
+### Alexis (@almet)
+
+Done:
+- Adding a deprecation warning for Ubuntu Focal users, asking them to upgrade their system to continue using Dangerzone
+- Continue research on independent container updates.
+- Removed the duplication of the action runs on the Github CI. We now only run on PRs
+- Added a PR to publish artifacts as part of the CI (.msi, .app, .deb and .rpms). Not signed for now.
+
+### Alex (@apyrgio)
+
+Done:
+
+- Started the QA on Qubes and identified some small issues
+- Tested macOS entitlements and app sandbox. Reduced the scope of the original PR and merged it.
+- Started gathering metrics for the on-host conversion PR:
+
+    * For the time being, I see ~10% faster conversions, 26% smaller container image and 1.26% larger .dmg files (well, our .dmgs contain the tesseract data, so that's kind of expected).
+
+- Set a cadence for checking Ubuntu/Fedora beta/RC releases, so that we can support them earlier on.
+- Added a doc with embedded multimedia
+- Looked a bit into a container termination issue for client-side errors
+- Ran our large tests to 65% of the whole test suite.
+- Started looking at a flaky HWP test in our CI, but not much progress there.
+- Started looking at incoporating GitHub merge queues.
+
+Todo:
+
+- [x] Check results of previous large tests
+- [x] Review and merge #971, #967
+- [ ] Open issue for properly terminating Docker client, and handle it as a post-release item.
+
+### Discussion points
+
+- What kind of QA is already done?
+    * We have started some work on Qubes, running the large test suite, but not **actually** started QA.
+- How do we split the work?
+  * Blockers: results of previous large tests, merging #971, #967
+  * Pre-release:
+    * [x] Prepare the changelog @almet
+    * [x] Bump the version number @almet
+    * [x] Create the QA issue @almet
+    * [x] Remove deprecated Linux platforms @almet
+  * Devices:
+    * Apple Silicon macOS: @almet
+    * Windows: @apyrgio
+    * Qubes: @apyrgio
+    * Intel macOS: @apyrgio
+    * Fedora: @almet
+    * Debian: @almet
+    * Tails: @apyrgio
+- Versioning and PyMuPDF
+
+The plan is to release the 0.8.0 version, ideally this week. Here is the checklist:
+
+- [x] Add a warning for Ubuntu Focal users, saying that it's the last version that will get updates
+- [ ] Test on Tails
+  * Maybe with making our Tesseract language packages in Debian packages a recommendation?
+  * Would it make sense to include Tails in our QA? There's a section in their docs about running Tails as a VM: https://tails.net/doc/advanced_topics/virtualization/index.en.html
+- [ ] Build the packages for all the platforms
+- [ ] Do a QA on it
+
+## Wednesday - 2024-10-16
+
+### Alexis (@almet)
+
+Done:
+
+- Collected some stats about the downloads of our releases
+- Proposed a PR to catch+display installation errors
+- Reviewed PRs for Ubuntu 24.10 and Fedora 41
+- Proposed a way to automatically close stale issues
+- Did a tour of all the open issues in the repository
+
+Todo:
+
+- [ ] Continue the design document and explorations around independent container updates
+- [ ] Re-review for on-host conversion (about container context holder)
+- [x] Publish Ubuntu 24.10 package
+
+### Alex (@apyrgio)
+
+Done:
+
+- Fixed the xvfb issue in our tests
+- Sent a PR for our release instructions about RCs/betas
+- Added support for Fedora 41 and Ubuntu 24.10 distros
+- Added logger to dangerzone/__init__.py, and merge the PR for vendoring PyMuPDF
+- Added a conversion context to the proposed on-host conversion PR
+- Checked the state of AppArmor in Ubuntu
+
+Todo:
+
+- [x] Publish 0.7.1 packages for Fedora 41
+- [x] Review #952, #948, #931
+- [ ] Check merge queue feature in GitHub (leftover from last week)
+- [x] Check internally if we can alleviate our Windows release pains by using SignPath and signing on a GitHub actions pipeline (leftover from last week)
+
+### Discussion points
+
+- How to release 0.7.1 for Ubuntu 24.10?
+    * Alexis has a PR for apt-tools-prod that just copies the existing .deb file to an Ubuntu 24.10 directory.
+    * The signatures seem to have changed, but the Release package is the same. Not sure what caused this, but we're not concerned.
+- How to release 0.7.1 for Fedora 41?
+    * We need to build the Fedora 41 RPM.
+    * We need to cherry-pick commits from the `main` branch in order to do that.
+    * Where do we cherry-pick these commits? The hotfix-0.7.1 is branched into `main`
+    * We can cherry-pick a few more commits in the `hotfix-0.7.1` branch. No need to merge it back to `main` (they're already there).
+
+- About the ConversionCtx class:
+    * (Alexis) It seems like a nice move forward, but not super sure if it will stay that way, or turn into a Conversion class (without dealing just with the context)
+    * Let's have one more look, and worst case scenario, we can merge the PR as is, and include this class in a separate PR.
+
 ## Monday - 2024-10-14
 
 ### Alexis (@almet)
