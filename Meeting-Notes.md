@@ -1,3 +1,82 @@
+## Monday - 2024-11-25
+
+### Discussion points
+
+- Meeting and notes
+
+    We want to change a bit how we're doing this; "Done" is mainly tracked by the github issues, so the proposal is mainly to focus on discussion items and what's planned for the future.
+
+- Xmas CTF: do we want to do this, how does it play with us being out for end-of-year?
+- Sigstore signatures for containers and the GHCR - Plans.
+- Which CFPs will we pursue for 2025?
+- Toyed a bit with container image reproducibility and creating a Debian-based Dangerzone image.
+
+### Alexis (@almet)
+
+Todo:
+
+- [ ] Create an issue about detecting when VFS is used.
+- [ ] Add a way to check if the machine has enough space before actually creating the image, as this bit us in the past.
+- [ ] Update the release instructions and scripts to use podman, even on macos.
+- [ ] Make apt-tools-prod work with Podman, so it's possible to only use Podman on the Intel Mac Mini
+- [ ] Users tend to not include the podman / desktop info and version in the bug reports, I think we could change the formulation so that they do.
+
+* - [ ] Have a look at the Linux Mint situation wrt the `vfs` driver
+* - [ ] Make CI depend only on one build-deb target (there is no need to wait for everything)
+* - [ ] See if we can define the supported distributions matrix somewhere and use it elsewhere, so we can have fpf/dangerzone act as an authority. Maybe just check that the matrix matches.
+* - [ ] Take time to install Qubes on my machine (almet)
+
+### Alex (@apyrgio)
+
+Todo:
+
+- [ ] Fix our security scans
+- [ ] Send a PR for the automation of our release tasks
+- [ ] Send a PR for the leftover progress report
+- [ ] Propose a wording for Wix v5 limitations
+
+## Tuesday - 2024-11-19
+
+### Alexis (@almet)
+
+Todo:
+
+- [ ] Catch-up with Alex
+
+### Alex (@apyrgio)
+
+Done:
+
+- Sent some PRs with post-0.8.0 fixes
+- Reviewed the PRs by Alexis about post-0.8.0 fixes as well
+- Did a second pass of the Wix v5 review
+- Did quite a bit of experimentation with merge queues, and collected my findings
+- Sent a few PRs in preparation of Fedora 39's EOL
+- Took a look at how we can improve our release process:
+  * Checked with SignPath about code signing certs, but it seems they provide only OV ones.
+  * Started writing a release script with the `doit` Python library
+- Took a look at some conferences that have open CFPs, where it would make sense to pitch Dangerzone. Here are some that I found:
+  * re:publica -> https://www.re-publica.com/en/news/call-participation-rp25
+  * FOSDEM -> https://fosdem.org/2025/news/2024-11-03-call-for-presentations/
+  * BlackHat Europe -> https://www.blackhat.com/call-for-papers.html
+- I did a fun Christmass-y thing that may turn out to be positive for the project.
+
+Todo:
+
+- [ ] Merge all the pending 0.8.0 PRs
+- [ ] Send a PR for automating release tasks
+- [ ] Take a closer look at the Ubuntu Focal stats
+- [ ] Clarify Windows requirements (Docker Desktop / Python)
+
+### Discussion points
+
+- All-staff notes
+- Christmass-y thing
+- Merge queue implementation
+- Post-release thoughts about automation
+- How to handle Wix v5 limitation?
+- Windows signing on Azure Trusted Signing
+
 ## Monday - 2024-11-04
 
 We're currently in release / QA mode, and are making progress there.
@@ -230,7 +309,7 @@ Todo:
 
     * Inform the user about it
     * Add QA for it, create a package from our 0.7.1 branch (and container image)
-    * Do the same for Ubuntu 24.10, which came out 
+    * Do the same for Ubuntu 24.10, which came out
 
 
 ## Wednesday - 2024-10-09
@@ -269,7 +348,7 @@ Todo:
     - [ ] Check merge queue feature in GitHub (leftover from last week)
     - [ ] Check internally if we can alleviate our Windows release pains by using SignPath and signing on a GitHub actions pipeline (leftover from last week)
     - [x] Collect noteworthy stories for Dangerzone for our annual impact report
-    
+
 #### Discussion
 
 - About #745:
@@ -303,7 +382,7 @@ Done:
 - [x] Created a PR for the issue templates
 - Drafted a working solution for https://github.com/freedomofpress/dangerzone/issues/193 (applied @apyrgio changes + some work on top), needs more testing and we should be good to go
 - Had another look at why dz is not working on colima on OSX over the course of the weekend, slow progress there.
-    
+
 TODO:
 
 - [ ] Add tests for the #193 fix
@@ -335,7 +414,7 @@ Preparation for the team meeting tonight. Items to discuss:
 - On host conversion: #625
 - GHA migration: #674
 - Container install failure: #193 <-- I believe we should do this one, basically adding debug logs
-- GHI templates 
+- GHI templates
 - Should we support podman Desktop ?
         - In addition to Docker Desktop? One way is to move from one to the other. Should we deprecate the support somehow?
 
@@ -367,7 +446,7 @@ Alex (@apyrgio):
 For later:
 
 - WIX migration (windows installer)
-    
+
 
 # Monday - 2024-09-30
 
@@ -495,12 +574,12 @@ TODO:
 - About Docker Desktop alternatives:
   * Let's not "bless" an altnernative for the time being, but just fix the seccomp issue. If we do so, most likely the rest of the alternatives will work.
   * After that, we should look closer into alternatives, and ideally "bless" an open-source one.
-  
+
 Alexis:
 - TODO: (Pair) Work on the CI failures
 - TODO: Change the architecture to all on the pybuild branch
 - TODO: Once CI is green, merge the pending PRs
-- TODO: Reproduce the colima errors and find a solution for it 
+- TODO: Reproduce the colima errors and find a solution for it
 - TODO: Move to CircleCI
 
 Alex:
@@ -559,13 +638,13 @@ Apparently there are no known blockers to upgrade java. At the same time, it see
 
 ### General discussion on container updates. How should we do this?
 
-- Discussion about how do deal with supporting different versions 
+- Discussion about how do deal with supporting different versions
 
 
 ## Monday - 2024-09-02
 
 Post-summer updates:
-    
+
 @almet:
 - Took a look at a Java CVE. Turns out (we think) it was not a critical CVE, but we need to find a way to do independent container updates soon.
 - Worked on finding an alternative to building Debian packages.
