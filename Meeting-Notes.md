@@ -1,3 +1,227 @@
+## Monday - 2024-12-16
+
+### Discussion about ICU
+
+- We could have the CI push the image to the registry, with attestions.
+    - Maybe we can have nightlies in some place, and the published ones in a separate place.
+- When we want to publish an image from the latest build:
+    1. Check with reproducibility that it's the same one locally
+    2. Sign the image locally (with python -m sigstore sign)
+    3. Publish the image to the container, and tag it as the latest.
+       * For now, don't add double signing to the mix.
+       * Say to the users that we're monitoring Fulcio
+       * For the client-side:
+         - Can we do "python -m sigstore verify"? (does it support the same format?)
+         - How do we interact with the container registry? (How do we download the bundles etc ?)
+         - What should we check for in the attestations?
+         - Could we use the gh attest command?
+    Question:
+    - Can we directly check the signatures with sigstore-go (without having to download the manifest etc. ourselves)? Does it uses the proper format?
+
+### Discussion points
+
+- Overall directions and progress for ICU
+
+    * We have different technologies for different use cases: "raw signing" is different from "attestations"
+    * We want to decide on a scheme to attach attestations to the registry. The new shiny thing is "sigstore bundles" (with a spec)
+    * We found that there is a need to monitor the transparency log, but there isn't any tooling for this right now (but in the sigstore's roadmap: https://github.com/sigstore/community/blob/main/ROADMAP.md#work-with-the-transparency-academic-and-package-repositories-communities-to-monitor-log-consistency)
+    * Do we want to sign on top of the attestations? The reason for signing on top of attestations is to prove that us devs (what is the definition of "us"?) have individually verified that the attestations, or the signing action, was correct.
+    * It would probably use a different format (Spec to attach sigstores signatures to container registry)
+    * We believe that we're now in a state where it's possible for us to take decisions on the matter (of course it's possible to continue building knowledge as the full picture is not entirely clear but this can also happen afterwards)
+    * We have managed to make our containers build reproducibly. The advantages of this are:
+    - We can use the GitHub CI to build our container image
+    - Then rebuild it on the mac mini, and verify that the result is the expected one.
+    - When that happens, we can sign with our keys.
+- FOSDEM ?
+    - Talk on gVisor is accepted!
+- Quick validation needed for the ruff PR
+- Discussion about video conversion
+- CI still failing?
+    * Probably a stale cache for ubuntu security channel. Let's add an "apt update" in front of the "apt get"
+    * Security scans: It seems that we have a critical libcurl vulnerability. This     package does not affect our container image, so we can safely ignore it.
+
+### Todo
+
+Alexis (@almet):
+
+- [ ] Check the CI failing with xvfb (apt get update before the apt-get install :thinking: ?)
+- [ ] Write an affined proposal for ICU
+
+Alex (@apyrgio):
+
+- [ ] Which other projects use Sigstore/Cosign, and how?
+- [ ] Contact sigstore devs about Yubikey 5 Series
+- [ ] Review the ruff PR
+- [ ] Fix the security scans
+
+## Wednesday - 2024-12-11
+
+### Discussion points
+
+- Progress update on ICU:
+  - The python API for sigstore seem to be working. Some "weird stuff":
+        - Signing container images resulted in different hashes
+        - apyrgio has a script that uses the sigstore Python API to verify a digest. Does not work quite yet.
+
+
+- CI not passing when opened by an external contributor?
+    - Failing job: https://github.com/freedomofpress/dangerzone/actions/runs/12239099310
+    - Only when building the "dev" environment. We want to make this optional.
+
+
+### Todo
+
+Alexis (@almet):
+
+- [ ] Check how we can generate attestations ourselves w/o GHA
+
+    - [ ] See what we can add in the attestations
+    - [ ] See who we can sign as, and if we can do it as fpf/dz
+
+- [ ] Have a better understanding of sigstore concepts, coming up with a doc explaining it with technical terms
+- [ ] Check that sigstore-python can work on macOS/Windows
+
+Alex (@apyrgio):
+
+- [ ] Wrap up the Python script for verifying a container image using the sigstore Python API.
+- [ ] Maybe take one more look at reproducible containers?
+- [ ] Try to understand why hashes change when singing images.
+
+
+## Monday - 2024-12-09
+
+### Discussion points
+
+- Next steps for ICU
+  * The issue https://github.com/ultralytics/ultralytics/issues/18027 looks scary for us (ability to poison the GH cache by an external attacker able to open a PR).
+
+  * (When we have reproducibility, we can switch to GH runners)
+
+  ## Stage A - Before reproducible builds
+
+  Steps when building a new image:
+
+      1. Build the new container image on our mac mini
+      2. Generate an attestation for it, embedding:
+          - the git long hash we want
+          - the signature generated by the yubikey (implicitlty creates a Rekor log)
+
+      3. Publish attestation + image to the GH container registry
+
+   ### Next steps
+
+   * Check how to use the Yubikey to publish signatures via cosign (@apyrgio)
+   * Check how we can generate attestations ourselves w/o GHA (@almet)
+   * Check how to upload sigstore bundles to GHCR (@apyrgio)
+   * Check that sigstore-python can work on macOS/Windows (@apyrgio)
+   * Document the work we did last week interacting with GHCR and verifying the bundles (@almet)
+
+    * Convert these into a python script (@almet)
+
+    * Use sigstore-python to verify, probably as a library (@apyrgio)
+
+
+   ## Stage B - With reproducibility
+
+    1. The same, but we build from GH Actions, and then
+    2. Ensure that we are able to build the same image reproducibly
+    3. Sign this information with a trusted key (yubikey?)
+
+
+NixOS can build images. It's cool because it's bit by bit reproducible.
+But:
+    - Packages are large, and then resulting images are larges as well
+    - Packages are not always up to date
+    - Debian seems to have a better stance towards security, while Nix has a better stance on reproducibility. It's probably better to go with the former, and figure out the reproducible part as we go.
+
+### Todo
+
+Alexis (@almet):
+
+- [x] Review Pydoit
+- [x] Re-review container image reference change
+- [x] Finish the work / review for ruff
+- [x] dangerzone.rocks review by harris
+- [x] Document the verification part (HTTP requests and headers)
+- [x] Document the work we did last week interacting with GHCR and verifying the bundles
+- [x] Convert these into a python script
+
+Alex (@apyrgio):
+
+- [x] Check how to use the Yubikey to publish signatures via cosign (@apyrgio)
+- [ ] Check how to upload sigstore bundles to GHCR
+- [x] Merge the PRs I've sent
+- [x] Check the epub failure
+- [x] Merge the Wix v5 PR
+
+## Thursday - 2024-12-05
+
+### Discussion points
+
+- WASM could replace the containers?
+- Holiday coverage repartitions
+- Sigstore experimentation
+
+### Todo
+
+Alexis (@almet):
+
+- [ ] Create an issue containing information about WASM, questions and limitations we see.
+
+Alex (@apyrgio):
+
+- [ ]
+
+
+## Monday - 2024-12-02
+
+### Discussion points
+
+- Cutoff dates for post-release stuff?
+  * (Alexis) Wrap up release automation (doit), pending reviews from Alexis' side. Proposed cut-off date is Wednesday.
+  * What about the non-independent container updates stuff? (Alexis) Do it in parallel with research on independent container updates, since they are not critical.
+- Proposal to merge the Wix v5 PR. It's ready, *but* people installing 0.9.0 with a previously installed version will be prompted to uninstall the previous version before installing this new version.
+  * (Alexis) Proposal: let people download the new .msi from our website, let the install it and get greeted with a message that says they need to uninstall the previous Dangerzone version (if that exists), and point to a section in our website (ideally with a clickable link) on how to do so.
+- How to proceed with independent container updates?
+
+    - We know approximately where we want to go with this idea.
+
+    - It seems that we need to download image manifests and attestations on our own, and check stuff against a manifest checksum. So, verification is more convoluted than we expected.
+
+    - We need to discuss about how we support old versions. How many do we support, and how do we handle their updates.
+
+      * Maybe we can say that we support older versions as long as we don't break the container API contract (read/write via standard streams).
+
+      * Let's say that a malicious attacker *does* strike and they sign a malicious image with our keys. What will the user see with `cosign verify`? Do we need to be vigilant and check the transparency logs?
+
+    - Next steps:
+
+    - Check the workflow:
+
+    - how will users know when there is an update?
+
+    - what is the naming scheme?
+
+    - Work together on this on thursday
+
+
+### Alexis (@almet)
+
+Todo:
+
+- [ ] Update PRs wrt review comments from Alex
+- [ ] Add open questions about ICU
+- [ ]
+
+### Alex (@apyrgio)
+
+Todo:
+
+- [ ] Review remaining PRs by Alexis
+- [ ] Recheck the Wix v5 PR and add proposal as PR comment
+- [ ] Add some open questions we have for ICU in a doc as a preparation for Thursday's meeting
+
+
 ## Monday - 2024-11-25
 
 ### Discussion points
