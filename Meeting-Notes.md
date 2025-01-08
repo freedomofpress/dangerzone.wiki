@@ -1,3 +1,64 @@
+## Tuesday - 2025-01-07
+
+### Discussion points
+
+Ready for review:
+- https://github.com/freedomofpress/dangerzone/pull/1043 include poetry-plugin-export
+- https://github.com/freedomofpress/dangerzone/pull/941 Add a --debug flag
+- https://github.com/freedomofpress/dangerzone/pull/1037 Docker desktop version check
+
+Quick update:
+    - Alexis: worked on uv integration (to replace poetry). In the works, missing compatibility with fedora for now. See the test/uv branch. It's based on top of the reproducible containers branch, we might want to sync.
+      * In order to make it work, we changed the build backend from Poetry to Hatchling.
+      * Packaging works on recent Debian versions, but not on older Ubuntu ones, or Fedora yet.
+      * Windows / macOS builds are currently failing, but that's probably because of the way we use uv in that branch.
+      * Suggestion: maybe try to merge the reproducible builds PR first, and then the uv one.
+    - Alexis: started working on the implementation of a web server just to see how it would look like (nothing to show yet)
+
+Independent Container Updates
+
+- We know how to do it, we should do it now!
+
+### Todo
+
+Alexis (@almet):
+
+- [ ] Update https://github.com/freedomofpress/dangerzone/pull/1017 to produce builds with attestations overnight
+
+Alex (@apyrgio):
+
+- [ ] Continue working on reproducible container builds
+- [ ] Review the PRs by Alexis
+
+## Wednesday - 2024-12-18
+
+### Discussion points
+
+- Other projects that use cosign/sigstore
+    - Elastic is doing this https://www.elastic.co/blog/elastic-stack-container-images-signed-sigstore
+    - They use crane to interact with the registry
+    - They don't bundle their keys, but serve it from an HTTPS location instead
+- Let's pair today?
+    - --debug flag (stderr issue ? currently blocking)
+    - Docker desktop verification tests are blocking as well
+- Questions for Giulio / Ada ? (if we want to prepare someth)
+    @apyrgio plan to go over all the questions from the previous doc,
+    and see how it relates with the issues @almet created
+    - Keyless signing VS signing
+    - Should we use our mac minis for signing?
+    - Are you OK with us using GHA ?
+- Cleaning the open PRs
+
+### Todo
+
+Alexis (@almet):
+- [ ] Propose PR for Docker Desktop version detection
+- [ ] Pair on --debug flag
+- [ ] Use uv
+
+Alex (@apyrgio):
+- [ ] Send a PR for reproducible container builds
+
 ## Monday - 2024-12-16
 
 ### Discussion about ICU
