@@ -1,3 +1,197 @@
+## Thursday - 2025-02-06
+
+### Discussion points
+
+- Script for demo:
+    * Context on why we need this for Dangerzone
+    * Introductory concepts:
+      - sigstore/cosign, provenance
+      - reproducible builds
+    * Explain in rough terms how we will sign images
+    * DEMO TIME!
+      * Show current Dangerzone image in Podman and its digest
+      * Show CI job that builds the container image (maybe even spawn it, but have a run ready)
+      * Explain what we need to reproduce, and then run in our signing infra the `reproduce-image.py` script.
+      * Sign the image using our instructions in our doc, and tag it as `latest`
+      * Start dangerzone and see it updating in real time (show logs in terminal)
+      * Do a conversion, check that it works
+      * Show the local signatures
+      * Show the `dangerzone-image prepare-archive` and `dangerzone-image load-archive`
+
+- Missing stuff:
+    * We currently assume in our IsolationProvider.Container.install() method that users will always want to auto-update
+    * Downloading the image takes a bit of time
+    * Make the signature verification happen at Dangerzone startup time
+    * Use the log index to not go back in time.
+    * Do we really need the complexity of multi-arch images?
+    * Run the tests against our branch
+
+
+### Todo
+
+Alexis (@almet):
+
+- [ ] Create a quick presentation with our template
+- [ ] Move the demo to ghcr.io/freedomofpress/dangerzone/dangerzone
+- [ ] (if time allows) Add a "Update detected thing"
+
+Alex (@apyrgio):
+
+- [ ] Reproduce multi-arch images for the PoC
+- [ ] Do a local run of the PoC
+
+
+## Wednesday - 2024-01-29
+
+### Discussion points
+
+- ICU updates:
+    * Alexis has done a great lot of work on the Dangerzone-side part of the ICU. There's a dangerzone-image CLI command, and we can use it for airgapped environments in the future.
+    * Internally, Dangerzone can verify offline a local image using our substitution logic.
+    * Alex: Showed a way to build multi-arch images, add provenance with SLSA generator, and finally verify them.
+
+### Todo
+
+Alexis (@almet):
+
+- [ ] Continue working on the verify image part.
+- [ ] (Shared) Try to do the conversion for the failing user.
+
+
+Alex (@apyrgio):
+
+- [x] Pass today's Debian snapshot date as a build argument to the multi-arch build workflow
+- [x] Tag the multi-arch image properly in the workflow (e.g. 20250129-v0.8.1-89-g123abc)
+- [x] Try out Alexis' script for verifying attestations, and reproducing the image (not signing yet)
+- [ ] Work a bit on the FOSDEM presentation
+
+## Monday - 2024-01-27
+
+### Discussion points
+
+- Grype does not detect CVEs for the symlink approach. I'll try to copy the rest of the folders that I hadn't copied.
+- What should we do for Debian Trixie in general?
+  * Alex: I kinda like supporting Debian Trixie for two reasons: 1) it is usually a pain to switch from one Debian stable version to the other, so supporting testing should make it simple, and 2) Debian developers/maintainers tend to use the testing repos, so supporting these repos makes it easier for DDs/DMs to check us out.
+
+### Todo
+
+Alexis (@almet):
+
+- [x] Continue on the PoC for ICUs
+- [x] Review the PR for reproducibility wrt symlinks
+- [x] Merge the platformdirs change
+- [>] Issue a new Debian Trixie release (0.8.1-2) (we first need to fix python 3.13 compat, as debian testing switched to python 3.13 by default.
+
+Alex (@apyrgio):
+
+- [x] MERGE. THE. PR. ALEX 🔫.
+- [x] Have a blog post out for Docker Desktop users and a social media post
+- [ ] Have a new Debian Trixie package
+
+## Wednesday - 2025-01-22
+
+### Discussion points
+
+- Next task for Alex after reproducible builds?
+  * Multi-arch builds with provenance?
+  * Anti-rollback for signed container images?
+  * Client-side discovery of new images?
+  * Offline verification of signatures?
+- The reproducible builds PR should be polished and ready. I've added some last minute commits.
+
+### Todo
+
+Pool:
+
+- [ ] Find ways to automatically update the dates/versions in Dockerfile.env
+
+Alexis (@almet):
+
+- [x] Publish script to verify attestations
+- [ ] Update script to push the image tag to ghcr (not only `latest`)
+- [x] Ensure cosign verify is working on published images
+- [ ] Verify cosign can check offline
+- [ ] Finally do docker/podman pull on the clients (find a way to report progress here)
+- [x] Check that multiple signatures are working on the same image
+
+Alex (@apyrgio):
+
+- [ ] Merge the reproducible builds PR (at last!)
+- [ ] Get the script by Alexis to start working on multi-arch builds, provenance, and verification.
+
+
+## Monday - 2025-01-20
+
+### Discussion points
+
+- Nothing specific, let's implement ICUs!
+- Cannot do the check on reproducibility on the Github CI
+- Alexis: gonna work on finalzing the script that fetches the sigstore bundle from GHCR and signing the image
+- Alex: We're just about to nail down the design of ICU. Would it make sense to write convert them to GH issues.
+- Alexis: There are already issues for ICU that are open. The specifics can be added in the implementation after all.
+
+### Todo
+
+Alexis (@almet):
+
+- [x] Fix PGP key discrepencies between sq and gpg - https://github.com/freedomofpress/dangerzone/pull/1056
+- [x] Implement the verification script (attestations + cosign sign)
+- [ ] Implement the client part getting updates and podman pull
+
+Alex (@apyrgio):
+
+- [ ] Check the CI errors for the reproducible builds PR
+- [ ] Implement the rest of the changes that Alexis asked for this PR
+
+
+## Wednesday - 2025-01-15
+
+### Discussion points
+
+- Reproducible builds PR: Thanks for the fast review Alexis!
+- https://pad.riseup.net/p/dangerzone-icu
+
+### Todo
+
+Alexis (@almet):
+
+- [ ]
+
+Alex (@apyrgio):
+
+- [ ] Merge the reproducible builds PR
+
+## Monday - 2025-01-13
+
+### Discussion points
+
+- Alexis installed Qubes successfully on the Framework laptop:
+    * The CLI commands for dom0 were not super helpful. Ideally, there should be a GUI alternative.
+    * Installing a Fedora template was necessary for the testing Qubes, and it was not covered in our instructions.
+
+- Independent Container Updates:
+    * Relying on the GitHub container registry API may be risky, in case they break something. Recall that downloading sigstore bundles from GitHub was really brittle.
+    * Alexis: Can we have a service that works as a translation layer in between? We could consolidate the GitHub app releases and the container releases.
+    * Alex: Maybe for starters, we can rely on a two-step process:
+      1. Have a dev script that donwloads the container image and verifies it's been built reproducibly and signed properly (using the new sigstore bundle format)
+      2. Sign the container image with `cosign sign` and our Yubikey, which uses the "old" way of storing signatures.
+    * Alex: This way, Dangerzone can just do `cosign verify` withe pubkey of our Yubikey. We can also let people run the same dev script and verify the image themselves.
+    * Alexis: We can also run it in our CI, just to make sure that nothing breaks without us knowing.
+
+- uv PR:
+    * Minor issue with Fedora 41 and not finding the proper PyMuPDF package. We have an old bounds check there.
+    * Cannot build Debian package because pybuild fails. Probably due to a incomplete hashing of files.
+
+### Todo
+
+Alexis (@almet):
+
+- [ ]
+
+Alex (@apyrgio):
+
+- [ ] Send PR for reproducible builds **now**
+
 ## Tuesday - 2025-01-07
 
 ### Discussion points
