@@ -1,3 +1,54 @@
+## Monday - 2025-02-24
+
+### Discussion points
+
+- Good to have Alexis back :-)
+- About W^X: We're in the same page with Alexis. With gVisor, we are at the end of our wits security-wise, but we ultimately trust that it has a large user-base, in and out of Google, and it will be maintained somehow. Also, gVisor was one of the last security-related changes we wanted to make, since we need to focus on other areas of the project (ICU, user-facing features). So, while interesting, we have to put it on hold, unfortunately.
+- About the Fedora -2 release: It went fine, but we should improve the way we build artifacts. Start from a clean Git repo, and push a branch with any local changes is a good start.
+- About ICU:
+  - Alexis will add support for downloading container updates on the background, piggy-backing the existing updater logic.
+  - We talked about asking the user to download the updates by default, and what that entails:
+    * Giving the user a way to skip updates, in case of no/bad connection
+
+### Todo
+
+Alexis (@almet):
+
+- [ ] Address the comments on ICU pull request
+- [ ] Update the GUI wrt checkboxes and updates
+- [ ] Try loading archives with docker load (rather than podman load)
+- [ ] Try repro-build script on an airgapped tarball
+
+Alex (@apyrgio):
+
+- [ ] Check why Buildkit v0.20 breaks reproducibility for ARM images
+- [ ] Check which digest is shown when we push to a registry
+- [ ] Fix Wix issue
+- [ ] Reply to W^X issue
+
+## Monday - 2025-02-10
+
+### Discussion points
+
+- Security-related discussion: how do we handle these cases where we have security-related stuff going on? We don't want to use slack, we don't want to bug everybody. We could let the other know that we're working on it.
+- UI/UX: Should we decide for our users? Should we expose them to all the complexity of ICUs?
+  - I want to know when there is a new container image [yes|no]
+  - I want to auto-install container images [yes|no]
+
+### Todo
+
+Alexis (@almet):
+
+- [ ] Use the logIndex to avoid regressions when doing updates (ICU)
+- [ ] Add opt-in / opt-out mechanism for ICUs
+- [ ]
+
+Alex (@apyrgio):
+
+- [x] Ignore libcurl CVE in Grype
+- [ ] Find a way to log to the terminal, when running the GUI on macOS
+- [ ] Containerize the toolchain we use to build container images (for bit-for-bit reproducibility)
+
 ## Thursday - 2025-02-06
 
 ### Discussion points
