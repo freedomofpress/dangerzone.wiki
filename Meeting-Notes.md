@@ -1,3 +1,211 @@
+## Tuesday 2025-04-22
+
+### Discussion points
+
+- Independent container updates progress
+- Docker VS Podman load images situation
+- Testing strategy for ICUs
+
+### Todo
+
+Alexis (@almet):
+
+- [ ] Make the CI go green for ICUs
+
+Alex (@apyrgio):
+
+- [ ] Bring the large tests PR to shape
+- [ ] Help with #1068 (docker load of cosign download images)
+- [x] Work a bit on the threat model doc
+
+## Tuesday 2025-04-08
+
+### Discussion points
+
+- Podman Desktop support for windows. Should we integrated it and how?
+- [x] Add a user guide for enable exp. Podman Desktop support (with an entry in the FAQ) + update our release notes.
+- [ ] Inform Podman Desktop devs about seccomp bug
+- [x] Send release notes for review to editorial
+- [x] Merge the leftover PRs
+- [x] Start the release process
+- [x] Add a step in our release instructions to send the proposed blog post / release announcement to editorial, as a pre-release step.
+
+### Todo
+
+Alexis (@almet):
+
+- [ ]
+
+Alex (@apyrgio):
+
+- [ ]
+
+
+## Monday 2025-04-07
+
+### Discussion points
+
+-
+
+### Todo
+
+Alexis (@almet):
+
+- [x] Do the QA for Apple Silicon M1
+- [x] Review fixes for this release
+- [x] Write release notes
+- [x] + Prepare blog post announcement PR
+- [x] (Optional) Incorporate website changes and merge
+- [x] (Optional) Review Erik's PR about menu
+- [ ] Describe the current issue(s) with the current release infra/processes
+
+Alex (@apyrgio):
+
+- [x] Open PR for qa-0.9.0-fixes
+- [x] Finalize the QA on Windows
+- [ ] Check if Windows screenshots are ok (for uninstall guide)
+- [x] Start the QA on Qubes
+- [x] Update Qubes guides to F41
+- [x] Test --set-container-runtime on Windows
+
+
+## Monday 2025-03-31
+
+### Discussion points
+
+- Should we start the pre-release tasks? Yes.
+- Which PRs must be merged right away?
+  - The Podman PR and the image digest PR
+- Which platforms should each of us take?
+  - Alex: Windows (+ screenshots), macOS Intel, Debian
+  - Alexis: Qubes (+ F41 issue, + Alex as fallback), macOS Apple Silicon, Fedora
+
+### Todo
+
+Alexis (@almet):
+
+- [x] Polish the Podman Desktop support PR
+- [x] Review pre-release PR
+- [ ] Perform QA
+
+Alex (@apyrgio):
+
+- [x] Review final comments on Podman PR (#1110)
+- [x] Review and merge image digest PR
+- [x] Start working on the pre-release tasks for 0.9.0
+- [ ] Perform QA on a subset of platforms
+- [x] Review the website changes
+
+## Wednesday - 2025-03-26
+
+### Discussion points
+
+- Docker Desktop / What do we have here?
+ - Upstream have fixed docker cli, released in 4.38.0
+ - Should be included in the next Docker Desktop release
+ - Suggestions:
+   - Suggest a workaround for existing users (downgrade to 4.38.0) in our GitHub issue and Mastodon account
+   - Include this information on the release blog post
+   - Link the latest version of Docker Dektop on our to be released 0.9.0
+- 0.9.0 updates:
+  - #1098 (large tests): Keep this open during the 0.9.0 QA, and maybe work on it while blocked. The important thing was to see that the large test suite could run.
+  - #1099 (document OS support): Merge it, ping the user who discussed about it, and then send a link to our Slack channel about reviewing it.
+  - #1110 (Podman support): We should review and merge it since we don't know yet when there will be a new Docker Desktop release out, and also because it will future-proof Dangerzone against similar errors.
+  - #1078 (Qubes F40->f41): apyrgio will do it as part of the Qubes QA for 0.9.0
+  - #1026 (Windows instructions): Do it during the Windows QA
+
+
+### Todo
+
+Alexis (@almet):
+
+- [x] Merge #1099
+- [x] Fix #1110 CI
+- [ ] Suggest a workaround for existing users (downgrade to 4.38.0) in our GitHub issue and Mastodon account
+- [ ] Fix the space issue on mac mini m1
+
+Alex (@apyrgio)
+
+- [x] Review new changes in #1089
+- [x] Merge #1102
+- [x] Merge #1109 along with a changelog* (maybe almet)
+- [x] Review #1110
+- [ ] Send small PR for updating pre-release section with tagging an RC
+
+## Monday - 2025-03-17
+
+### Discussion points
+
+- What's going on with #1101?
+- About image diffs: there are some differences between 0.8.1 and 0.9.0, but nothing too importannt.
+
+### Todo
+
+Alexis (@almet):
+
+- [ ]
+
+Alex (@apyrgio):
+
+- [x] Check why (in theory) we have this "0% Unknown error code '0'" (seen in https://github.com/freedomofpress/dangerzone/issues/1101)
+- [x] Review #1089 and #1099
+- [x] Merge #1086
+- [x] Start working on Fedora 42 / Ubuntu 25.04
+
+## Monday - 2025-03-10
+
+### Discussion points
+
+-
+
+### Todo
+
+Alexis (@almet):
+
+- [ ] Propose documentation changes around operating system support
+- [ ] Continue PDF-diffing tests (using diff-pdf)
+- [ ] Follow-up on the strategic plan
+- [ ] Review https://github.com/freedomofpress/dangerzone/issues/1087
+- [ ] Review https://github.com/freedomofpress/maint-dangerzone-packages/pull/6
+
+Alex (@apyrgio):
+
+- [x] Wrap up review comments and send new code
+- [x] Start working on remaining 0.9.0 issues
+- [x] Follow-up on the strategic plan
+
+## Wednesday - 2025-03-05
+
+### Discussion points
+
+- Organisation about the upcoming release
+- Catchup on the current work on ICU / review of reproducibility
+- Brainstorm for long-term strategy / sync about our thoughts
+
+### Brainstorming for long-term strategy (2 years from now):
+
+It was interesting to see that we have a fair amount of overlap in our ideas and thinking.
+
+### Tasks for 0.9.0
+
+- We did a first allocation of remaining tasks for 0.9.0, you can see them in the current milestone: https://github.com/orgs/freedomofpress/projects/26/views/1?query=sort%3Aupdated-desc+is%3Aopen
+
+### Todo
+
+Alexis (@almet):
+
+- [ ] Propose documentation changes around operating system support
+- [x] Add long-term strategic input to the gdoc
+- [o] Add regression tests for PDF conversion (using diffpdf?)
+
+Alex (@apyrgio):
+
+- [x] Add large test issue on the 0.9.0 milestone
+- [χ] Review some remaining technical exercises for SD position
+- [x] Reply on review comments
+- [x] Add long-term strategic input
+- [ ] Start working on remaining 0.9.0 issues
+
 ## Monday - 2025-02-24
 
 ### Discussion points
