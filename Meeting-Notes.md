@@ -1,3 +1,715 @@
+## Monday - 2025-06-16
+
+Items we want to discuss:
+
+* Web mode
+- Discussion about having a "stream" mode VS "queue" mode. E.g. how do we handle the cases where the queue is full, etc.
+- We want to have a "definitely not requirements" section, where we put the "web companion mode", the "queue or stream?" question
+- Regarding trust domain: it makes sense for sensitive documents, but what if we want an open web service that accepts docs merely for OCR processing, or in general non-sensitive documents.
+
+* Feature flag for ICU
+	- Concerns by Alexis:
+		* We don't want this in the long run (concerns about disabling signatures, if you can bypass them there are moot)
+			- Definitely, it should be a transient thing that would go away once ICU is fully merged.
+		* Having two types of container images has implications in the CI / build process
+		* Can we perhaps merge this in a demo branch?
+	- What if we just signed the images for 0.10.0 with a dev key, simply to work with the new way of verifying images?
+		* It _could_ work, but the problem of Docker Desktop remains.
+	- What if we re-introduced the old way of loading images?
+		* The problem is that we have changed the way we refer to the image (tag before, now digest), so it's a core thing.
+	- Let's go with a "demo" sort of branch, and we will try to merge things to main as infrequent as possible.
+* Almet to prepare meeting for tomorrow with Ada
+* Extra 
+
+
+## Tuesday - 2025-06-10
+
+Items we want to discuss:
+
+* Podman progress (PodmanBinary interface, WSL images, podman-py in DZ)
+	- We have an implementation of a Pythonic interface for the `podman machine` part.
+		- We can send an implementation directly to podman-py, and get some first comments.
+	- We don't have a way to run PodmanClient on WSL/Hyperkit.
+		- There is a way to run `podman-py` via TCP sockets, but they are insecure.
+		- I'll see if we can run this with the http+ssh protocol (ssh tunnel to the http exposed interface).
+	- Podman images: let's play the waiting game and download the images manually with crane **just** for Windows.
+* dz-pytm progress (guess I'll merge, what should I change in the diagrams?)
+	- Next steps?
+	- We should take notes of our meetings.
+	- Almet to have another look at the graphs, potentially update them.
+	- We should have a look at the CAPEC's list (capec.mitre.org).
+* All-staff notes
+	- Ongoing discussions on integration of Podman
+	- We did the bxl's sprint
+	- ICU progress.
+
+* ICU progress
+	- Tests look good, in isolation at least, but when we run them at once, we have some failures. Alexis is just debugging this. Smells like a Python thread issue so far...
+	- With regards to coverage, ICU has good coverage, but Alexis has seen that some other Dangerzone modules do not have good coverage.
+	- Alex can rubber-duck it.
+
+
+## Wednesday - 2025-06-04 (June 4th)
+
+Items we want to discuss:
+
+- Update about Windows containers for Docker. Related to a bug reported by a user. We learned that it's possible to run native Windows containers (WSL ?) but we don't want to use them because they're less secure than the Linux route.
+	- Could we check that Docker uses Windows containers? Probably so.
+	- Should we support Docker in general for now?
+	- We found that on Windows the podman info -f json is not reporting the configuration when run in cmd.exe for instance (but it works on the Windows Terminal)
+
+- Status update for ICU
+	* Ironing out embedding cosign: Fixing Podman inconsistencies in Debian, Debian packaging, Windows issues regarding executables / file flushing.
+	* Tests are almost working everywhere, except for Debian where it needs a bit more work.
+	* Installation logic: Getting log indexes from signatures, refactoring
+
+- How can alexp help with ICU?
+
+	Nothing specific in mind for now, the best way to help is probably to work on embedding podman.
+	
+	One thing could be the progress bar related thing, maybe using podman-py, or finding other ways to interract with podman
+
+- How should alexp proceed with embedding Podman? (maybe pick some issues that were opened yesterday)
+	- How do we handle the VM for windows and macOS? It seems similar to how we update the container image, maybe we should bundle them together at some point
+	- For now, we can embed the VM ourselves for the first iteration
+	- We should have a discussion with podman folks, to see how we can get the machine tarball.
+	- Open issues about using podman.py
+
+- Are we okay removing Docker?
+
+	Yes, we are. Let's remove it and not support it.
+
+- Quick progress update dz-pytm
+
+	- Simplified the way it works and how easy it is to set it up
+	- See some review comments by Ada, merge the changes
+	- Made some changes to the diagrams, but probably not today
+	- Probably not more progress than that now, maybe we should adjurn for next week.
+
+## Tuesday - 2025-05-27
+
+- Created a dangerzone-meta project to have a place where we put private issues we want to track with our dashboard.
+- Our dashboard should have a way to list these issues even if they're not related to a milestone, for instance for community things taht we haven't prioritized yet. 
+- We've mentioned that some of the dependencies of ICUs aren't actually dependencies, and can come afterwards, like E2E functional testing and deciding on a scenario for nightlies and publishing them, especially as they require some discussions.
+
+### Todo
+
+Alexis (@almet):
+
+- [ ] Cosign bundling follow-up (make the CI green)
+- [ ] Installation logic for ICUs + refactoring of the isolation provider logic.
+
+Alex (@apyrgio):
+
+- [x] Make some changes to PyTM graphs
+- [x] Review the #1161 PR (and change dangerzone.rocks in the process)
+
+## Thursday - 2025-05-22
+
+### Documentation
+
+- How much time does the conversion takes?
+
+### Website
+
+- Main page maybe redundant (should we have)
+- Mastodon but not
+- Could use icons for GH and mastodon
+- No tagline (open your documents safely)
+
+Features:
+- Reduced file size: needs to be removed
+- Support all major operating systems
+
+- Optional OCR: remove it ? 
+
+- A desktop application that sanitizes dangerons PDFs, office documents and images
+
+- Support all major operating systems: an application that you can install.
+
+- No Network Access
+
+- Open Docs safely: A desktop application that produces
+PDFs malwares cannot find their ways trough the resulting PDFs
+
+- Wide filetype support: Dangerzone supports PDFs, all well-known office suites and most common image types.
+
+- Made for the public interest: Dangerzone is an open source project, security-audited in 2023, free to use and maintained by Freedom of the Press Foundation, a non profit organization that protects and defends press freedom.
+
+## Monday - 2025-05-19
+
+### Digest debug
+
+* What is the problem?
+* Why Podman can load the image but Docker can't
+* What can we do?
+
+Reference image is: https://github.com/almet/dangerzone/pkgs/container/dangerzone%2Fdangerzone-testing/416515524?tag=20250514-0.9.0-8-gf578260
+
+Digest is: sha256:88226a14964d60e220d02e6779213385542f8e595b4c7a384b0316eacf3dd5e0
+
+
+
+### Discussion points
+
+Different scenarios for updates:
+
+Inputs:
+* sys.dangerzone_dev (bool): Whether Dangerzone is in dev mode or not
+* share/image-name.txt: Currently the name of the container image (ghcr.io/freedomofpress/dangerzone/container-v1)
+* <data_dir>/signatures: The signatures we have downloaded at various points, grouped by key
+* <data_dir>/signatures/last_log_index: The last known log index that we have accepted (for anti-rollback purposes)
+* <data_dirs>/settings.json["updater_check_all"] (bool): Whether updates are enabled
+* <data_dirs>/settings.json["updater_container_needs_updated"] (bool): Whether container updates need to be applied
+* `podman images`: The list of images that we have installed
+* share/container.tar: The container tarball that is present in the installed Dangerzone version.
+* signatures.DEFAULT_LOG_INDEX: The last known log index before a release
+
+```
+
+Scenario 1: User installs Dangerzone for the first time
+
+Inputs:
+* sys.dangerzone_dev: False
+* share/image-name.txt: ghcr.io/freedomofpress/dangerzone/v1
+* <data_dir>/signatures: <empty>
+* <data_dir>/signatures/last_log_index: <empty>
+* ["updater_check_all"]: None
+* ["updater_container_needs_update"]: None
+* `podman images $(cat image-name)`: []
+* share/container.tar: present
+* signatures.DEFAULT_LOG_INDEX: 10
+
+
+Installed image: <none>
+Destination image: container-v0.10.0.tar
+
+Outputs:
+* <data_dir>/signatures: [sig1,]
+* <data_dir>/signatures/last_log_index: 100
+* `podman images $(cat image-name)`: ["ghcr.io/freedomofpress/dangerzone/v1:latest",]
+
+Rationale:
+    - podman images is empty
+    - updater_check_all is Falsey
+
+    - candidates_updates is local archive
+    - default_log_index > current_log_index
+
+
+Scenario 2: Upgrades are disabled, we want to detect that the locally installed container is not the intended one, and upgrade to the new one.
+
+Inputs:
+* sys.dangerzone_dev: False
+* share/image-name.txt: ghcr.io/freedomofpress/dangerzone/v1
+* <data_dir>/signatures: [sig1,]
+* <data_dir>/signatures/last_log_index: 100
+* ["updater_check_all"]: False
+* ["updater_container_needs_update"]: None
+* `podman images $(cat image-name)`: ["ghcr.io/freedomofpress/dangerzone/v1:latest",]
+* share/container.tar: present
+* signatures.DEFAULT_LOG_INDEX: 200
+
+Installed image: "ghcr.io/freedomofpress/dangerzone/v1:latest"
+Destination image: container-v0.11.0.tar
+
+Rationale:
+    - updater_check_all is Falsey
+    - <data_dir>/signatures/last_log_index < DEFAULT_LOG_INDEX (100 < 200)
+
+Scenario 3: Building Dangerzone from source for the first time (with container image)
+(Same as Scenario 1, just with the difference that we don't check signatures)
+
+Scenario 4: Building Dangerzone from source for the Nth time (with container image)
+
+Inputs:
+* sys.dangerzone_dev: True
+* share/image-name.txt: ghcr.io/freedomofpress/dangerzone/v1
+* <data_dir>/signatures: []
+* <data_dir>/signatures/last_log_index: N/A
+* ["updater_check_all"]: False
+* ["updater_container_needs_update"]: None
+* `podman images $(cat image-name)`: ["ghcr.io/freedomofpress/dangerzone/v1:latest",]
+* share/container.tar: present
+* signatures.DEFAULT_LOG_INDEX: 200
+
+Installed image: "ghcr.io/freedomofpress/dangerzone/v1:latest"
+Destination image: The locally built one
+
+Rationale:
+    * Run build-image script with a flag that also installs it locally. Basically, if we are in dev mode and there's a Podman image, we should expect that our build script has installed it, and thus we don't need to verify signatures / install it from the container.tar.
+    * podman images is not empty
+    * sys.dangerzone_dev is True
+
+Scenario 5: Enable updates after some time (same as Enable updates immediately)
+
+Inputs:
+* sys.dangerzone_dev: False
+* share/image-name.txt: ghcr.io/freedomofpress/dangerzone/v1
+* <data_dir>/signatures: ["sig1",]
+* <data_dir>/signatures/last_log_index: 200
+* ["updater_check_all"]: True
+* ["updater_container_needs_update"]: True (eventually consistent)
+* `podman images $(cat image-name)`: ["ghcr.io/freedomofpress/dangerzone/v1:latest",]
+* share/container.tar: present
+* signatures.DEFAULT_LOG_INDEX: 200
+
+Installed image: "ghcr.io/freedomofpress/dangerzone/v1:latest"
+Destination image: The updated container image
+
+Rationale:
+    - updater_container_needs_update is True
+    - last_log_index(remote_container) > <data_dir>/signatures/last_log_index
+    
+Outputs:
+* <data_dir>/signatures: [sig1,sig2]
+* <data_dir>/signatures/last_log_index: 300
+* `podman images $(cat image-name)`: ["ghcr.io/freedomofpress/dangerzone/v1:latest",]
+
+Scenario 6: Enables updates but there is no new image available
+
+Inputs:
+    
+* sys.dangerzone_dev: False
+* share/image-name.txt: ghcr.io/freedomofpress/dangerzone/v1
+* <data_dir>/signatures: [sig1,]
+* <data_dir>/signatures/last_log_index: 200
+* ["updater_check_all"]: True
+* ["updater_container_needs_update"]: False
+* `podman images $(cat image-name)`: ["ghcr.io/freedomofpress/dangerzone/v1"]
+* share/container.tar: present
+* signatures.DEFAULT_LOG_INDEX: 200
+
+Installed image: container.tar or ghcr.io/freedomofpress/dangerzone/v1:latest
+Destination image: same as installed
+
+Rationale:
+    - ["updater_container_needs_update"] == False
+    - podman images is not empty
+    - ["updater_check_all"] == True
+Outputs:
+* <data_dir>/signatures: [sig1]
+* <data_dir>/signatures/last_log_index: 300
+* `podman images $(cat image-name)`: ["ghcr.io/freedomofpress/dangerzone/v1:latest",]
+
+Scenario 7: Downgrade dangerzone application (v0.10.0 to v0.9.0)
+
+Inputs:
+    
+* sys.dangerzone_dev: False
+* share/image-name.txt: ghcr.io/freedomofpress/dangerzone/v1
+* <data_dir>/signatures: [sig1,]
+* <data_dir>/signatures/last_log_index: 300
+* ["updater_check_all"]: Whatever
+* ["updater_container_needs_update"]: Whatever
+* `podman images $(cat image-name)`: ["ghcr.io/freedomofpress/dangerzone/v1"]
+* share/container.tar: present
+* signatures.DEFAULT_LOG_INDEX: 200
+
+Installed image: container.tar or ghcr.io/freedomofpress/dangerzone/v1:latest
+Destination image: same as installed
+
+Rationale:
+    - podman images is not empty
+    - signatures.DEFAULT_LOG_INDEX: <data_dir>/signatures/last_log_index:
+Outputs: <empty>
+
+Scenario 8: Disable updates
+
+Inputs:
+
+* sys.dangerzone_dev: False
+* share/image-name.txt: ghcr.io/freedomofpress/dangerzone/v1
+* <data_dir>/signatures: [sig1,]
+* <data_dir>/signatures/last_log_index: 300
+* ["updater_check_all"]: False
+* ["updater_container_needs_update"]: Whatever
+* `podman images $(cat image-name)`: ["ghcr.io/freedomofpress/dangerzone/v1"]
+* share/container.tar: present
+* signatures.DEFAULT_LOG_INDEX: 200
+
+Installed image: container.tar or ghcr.io/freedomofpress/dangerzone/v1:latest
+Destination image: same as installed
+
+Rationale:
+    - ["updater_check_all"] == False
+    - podman images is not empty
+    - signatures.DEFAULT_LOG_INDEX <= <data_dir>/signatures/last_log_index:
+
+Outputs: 
+* ["updater_container_needs_update"]: False
+
+Scenario 9a: Podman state is reset and updates are enabled
+
+Inputs:
+    
+* sys.dangerzone_dev: False
+* share/image-name.txt: ghcr.io/freedomofpress/dangerzone/v1
+* <data_dir>/signatures: [sig1,]
+* <data_dir>/signatures/last_log_index: 300
+* ["updater_check_all"]: N/A
+* ["updater_container_needs_update"]: True
+* `podman images $(cat image-name)`: []
+* share/container.tar: present
+* signatures.DEFAULT_LOG_INDEX: 200
+
+Installed image: Nothing
+Destination image: last released image
+
+Rationale:
+    - ["updater_container_needs_update"] == True
+    - podman images is empty
+    - signatures.DEFAULT_LOG_INDEX != registry.get_log_index(expected_image_name())
+
+Outputs: 
+* ["updater_container_needs_update"]: False
+* `podman images $(cat image-name)`: ["ghcr.io/freedomofpress/dangerzone/v1:latest",]
+* <data_dir>/signatures/last_log_index: 200
+
+
+Scenario 9b: Podman state is reset and updates are disabled
+
+Inputs:
+    
+* sys.dangerzone_dev: False
+* share/image-name.txt: ghcr.io/freedomofpress/dangerzone/v1
+* <data_dir>/signatures: [sig1,]
+* <data_dir>/signatures/last_log_index: 300
+* ["updater_check_all"]: N/A
+* ["updater_container_needs_update"]: False
+* `podman images $(cat image-name)`: []
+* share/container.tar: present
+* signatures.DEFAULT_LOG_INDEX: 200
+
+Installed image: Nothing
+Destination image: container image
+
+Rationale:
+    - ["updater_container_needs_update"] == False
+    - podman images is empty
+
+Outputs: 
+* `podman images $(cat image-name)`: ["ghcr.io/freedomofpress/dangerzone/v1:latest",]
+* <data_dir>/signatures/last_log_index: 200
+
+
+Scenario 10: Upgrade to the latest container image via the CLI
+
+Inputs:
+
+* sys.dangerzone_dev: False
+* share/image-name.txt: ghcr.io/freedomofpress/dangerzone/v1
+* <data_dir>/signatures: [sig1,]
+* <data_dir>/signatures/last_log_index: 200
+* ["updater_check_all"]: N/A
+* ["updater_container_needs_update"]: True
+* `podman images $(cat image-name)`: ["ghcr.io/freedomofpress/dangerzone/v1:latest",]
+* share/container.tar: present
+* signatures.DEFAULT_LOG_INDEX: 200
+
+Installed image: "ghcr.io/freedomofpress/dangerzone/v1:latest"
+Destination image: ghcr.io/freedomofpress/dangerzone/v1@sha256:digest
+
+Rationale:
+    - The call was made through the CLI
+    - last_log_index(remote) > <data_dir>/signatures/last_log_index
+
+Outputs: 
+* `podman images $(cat image-name)`: ["ghcr.io/freedomofpress/dangerzone/v1:latest",]
+
+Scenario 11: Install a new Dangerzone version with updates enabled
+
+Inputs:
+* sys.dangerzone_dev: False
+* share/image-name.txt: ghcr.io/freedomofpress/dangerzone/v1
+* <data_dir>/signatures: ["sig1",]
+* <data_dir>/signatures/last_log_index: 200
+* ["updater_check_all"]: True
+* ["updater_container_needs_update"]: True (eventually consistent)
+* `podman images $(cat image-name)`: ["ghcr.io/freedomofpress/dangerzone/v1:latest",]
+* share/container.tar: present
+* signatures.DEFAULT_LOG_INDEX: 200
+
+Installed image: "ghcr.io/freedomofpress/dangerzone/v1:latest"
+Destination image: The contained tarball OR the last image if fresher
+- last_log_index(local_tarball) == last_log_index(remote_digest) -> install local tarball
+- last_log_index(local_tarball) < last_log_index(remote_digest) -> install remote container
+
+Rationale:
+    - updater_container_needs_update is True
+
+Outputs:
+* <data_dir>/signatures: [sig1,sig2]
+* <data_dir>/signatures/last_log_index: 300
+* `podman images $(cat image-name)`: ["ghcr.io/freedomofpress/dangerzone/v1:latest",]
+
+Scenario 12: airgapped installation of a container tarball
+
+Inputs:
+* Tarball image
+* sys.dangerzone_dev: False
+* share/image-name.txt: ghcr.io/freedomofpress/dangerzone/v1
+* <data_dir>/signatures: ["sig1",]
+* <data_dir>/signatures/last_log_index: 200
+* ["updater_check_all"]: False
+* ["updater_container_needs_update"]: False
+* `podman images $(cat image-name)`: ["ghcr.io/freedomofpress/dangerzone/v1:latest",]
+* share/container.tar: present
+* signatures.DEFAULT_LOG_INDEX: 200
+
+Installed image: "ghcr.io/freedomofpress/dangerzone/v1:latest"
+Destination image: The provided tarball
+
+Rationale:
+    - last_log_index(tarball) > <data_dir>/signatures/last_log_index: 200 OR --force
+    - last_log_index(tarball) >= signatures.DEFAULT_LOG_INDEX
+
+Outputs:
+* <data_dir>/signatures: [sig1,sig2]
+* <data_dir>/signatures/last_log_index: 300
+* `podman images $(cat image-name)`: ["ghcr.io/freedomofpress/dangerzone/v1:latest",]
+
+```
+
+### Todo
+
+Alexis (@almet):
+
+- [ ] 
+
+Alex (@apyrgio):
+
+- [x] Reduce the above scenarios into a few conditions
+- [x] Check if podman pull -> podman save alters the digest
+- [ ] Make changes to my PR based on Alexis' comments
+
+
+## Wednesday - 2025-05-07
+
+### Discussion points
+
+- Progress on ICU. Currently changing the way the container image are prepared and loaded. Need to update the release documentation.
+- Alexp updated the vendoring script, added documentation, plan to include the CI tests and send a PR today
+
+Release changes
+
+- [x] Do we want to keep the container.tar assets on the GH release?
+  Background: It was added at some point as a way to:
+		- show to the people it should be the correct asset (we didn't have reproducible builds)
+		- to have a reference point for security scans
+		- to sign it
+	
+	Nope, we don't need to keep them.
+	
+	These are all solved with reproducibility and signatures. We still want to have a way for people to check that what they have is the intended one / the one we publish, and so we should point them to the documentation for reproducible builds.
+	
+	To add to the docs:
+	→ Have a doc to verify the container signature (with cosign verify)
+	→ Provide the user instructions on how to check the container.tar that's shipped with the code (for the -full version) (tar xfv && mv dangerzone.json index.json && cosign verify)
+	
+- [x] When do we tag `latest` on the dz/dangerzone ghcr? Do we want another `staging` tag?
+
+	This is **only useful when we issue a new version of the container**, not on new versions of dangerzone.
+	
+	We could have a (hidden) `--staging` flag that we pass to dangerzone that checks for staging rather than latest, so we can do QA on the container upgrade process before actually tagging it with latest.
+
+- [x] How will QA will happen then?
+	
+	We will have two versions of the QA. One is for updating the software, and the other one for updating the container image only.
+	
+	For all types of QA, we need to run some tests on our machines, that does the following:
+	
+	(image A is the previous image, image B is the new image) 
+	
+	1. Run the latest release of dangerzone, which already contains image A
+	2. Sign and tag a new image B as "staging"
+	3. Check that the installed application (.msi, .app) with --staging flag upgrades to image B
+	4. Ensure that we're able to do conversions
+	
+	That can be automated by a script that runs on the dangerzone-testing ghcr
+	
+- [x] Do we agree on the steps?
+
+		Release a new version of DZ / release a new container image version:
+	
+		1. Pick a container image digest
+		2. Rebuilt it and verify that it's reproducible
+		3. Sign it recursively
+		4. Tag it with staging (do not allow overrides)
+		5. Download it with dangerzone-image prepare-archive --output share/container.tar
+		6. Do the QA (differs depending on the release type)
+		7. Tag latest + remove staging
+		
+
+- [x] How do we avoid upgrading to a unsupported version of the container image?
+
+	One way to do that would be to not use `latest` but instead the version of dangerzone we're currently supporting. Because it's possible for an image to have multiple tags, it makes it easy to handle.
+	
+	| Digest  | image name  | DZ protocol  | DZ version |
+	| ------- | ----------- | ------------ | ---------- |
+	| digest1 | v1          | protocol-v1  | v0.10.0    |
+	| digest2 | v1          | protocol-v1  | v0.11.0    |
+	| digest3 | v2          | protocol-v2  | v0.12.0    | ← Breaking protocol change
+	
+	The image name would be: freedomofpress/dangerzone/v1:latest
+	
+- [x] Do we want to update the dodo.py to do this automatically?
+
+	We should probably have the digest as an input, steps 1 to 5 should be done via a script. Part of this script will check if there is already a staging tag, in which case it will bail out. Should happen before doing the rest for DX
+
+- [x] What do we do with multiple architectures? Do we publish an image for each of them? One that contains all archs?
+
+	We want to double check that the signatures are done recursively. And we want to pick one plateform in the prepare-archive, have a flag for people to select it.
+
+### Todo
+
+Alexis (@almet):
+
+- [ ] Update the release documentation about container.tar creation
+- [x] Update the tests with the latest changes
+- [ ] Review the ICU PR myself
+
+Alex (@apyrgio):
+
+- [x] Prepare the assets management branch for PR
+- [x] Second pass of the ICU PR
+- [x] Check what happens when you do `podman machine init --image`
+
+
+## Monday - 2025-05-05
+
+### Discussion points
+
+- Demo time of the (guess: assets management!)
+- Progress about ICU by Alexis:
+	* Only main thing needed is cosign bundling
+	* We have a flag that will update the container image if the user chooses to.
+	* We have a way to cancel updates!
+	* TODO: Fix some linting stuff, check why settings are getting erased, remove some extra calls to the registry, maybe add some caching for these calls
+	* CI: Tests are now working again, we can sign the container, check the signatures. What's missing is functional testing.
+		- How to do functional testing? Maybe create two images upgfront, and tag one as latest. The bundled image with the app will be the "old" one, and try to do an update from there.
+		- Functional testing in GitHub is a bit tricky, given that GHCR is a common resource. Maybe we have to update from a test run -specific tag, and not "latest".
+- Discussions about the purpose of pairing
+- How to handle inventory management for ICU?
+	* Send a PR against main, with just tessdata as the asset.
+	* Review/merge and then rebase ICU on top of it, and add an asset for cosign.
+- How to handle switch from Docker/Podman Desktop to embedded Podman?
+	* We will inform users that we are switching from Docker/Podman Desktop to an embedded container runtime, and thus they don't have to install anything else.
+
+Options:
+    - Only one dangerzone-slim package
+    - Only one dangerzone-full package
+    - Two packages (-full and -slim)
+    - In the -full package, we embed:
+        - cosign download container.tar (needs to be extracted + recreated at runtime)
+        - altered version of `cosign download` with the signatures in the blob folder,
+          and a different signature.json file pointing to it
+
+Decisions to make:
+    - Do we want a -slim or -full version?
+    - slim:
+        - dz code
+        - tesseract data
+        - podman (without the podman image)
+        - cosign
+        - no container.tar
+    - full version:
+        - everything in the -slim version, plus:
+        - podman "snapshot" image (only for macOS and windows)
+        - dangerzone "snapshot" image
+
+Scenario A: "-slim version". Wireframes:
+- https://files.notmyidea.org/dz-wizard.svg
+- https://files.notmyidea.org/dz-update-screen.svg
+
+Scenario B: "-full" version
+- You don't have podman-machine updates from us.
+- You still have the independent container updates.
+- The wizard now does the following:
+    - Initializing the podman machine (different from the startup, very fast)
+    - Load the container image in podman (2nd screen / show "load")
+
+(Sizes are compressed)
+Tesseract + Poetry: 300MB MiB
+Container image: 457MiB
+Podman machine image: 900MiB
+Podman, Cosign: 60Mib
+Extra space ~= 960MiB
+
+(For Linux, the only added binary is cosign == 30MiB, and only for old releases)
+
+Full version is the one to download just after a release, but it might get out of date quickly (the podman image and the container image bundled in it might get out of date).
+
+So if it's some time after the release, you might wan to get the -slim version and get download the latest versions of the container and podman machine.
+
+Scenarii to have in mind:
+    - Tails (cannot podman pull)
+    - People with {Podman,Docker} Desktop installed on windows / macOS
+    
+
+Current decision is:
+* There are several packages we could offer, for different types of needs:
+	- A package with no container images at all (suitable for quick downloads)
+	- A package with Podman image but no container image (suitable after a container image update)
+	- A package with all images installed (suitable after a Dangerzone release, for airgapped environments, closer to current design). Drawback is about ~960MiB of extra images/helpers for Windows/macOS
+* For starters, we will go with the third option (full) because it covers all the needs, at the expense of larger downloads and build times.
+* [Optional, decide internally first] Ask our users through GitHub discussions if these options fit their needs, or if they have a different one, so that we can weign in on what to supporrt
+	
+### Todo
+
+Alexis (@almet):
+
+- [x] Check why settings are regenerated from time to time / fix it
+- [ ] Add a functional test (only runs in the CI) that checks that the update mechanism work properly
+
+Alex (@apyrgio):
+
+- [ ] Prepare the assets management branch for PR
+- [ ] Second pass of the ICU PR
+- [ ] Check what happens when you do `podman machine init --image`
+
+
+## Monday - 2025-04-28
+
+### Discussion points
+
+- Podman demo:
+	- If we can ditch Docker, let's just do it already. Else, we need to fix the Docker issue for air-gapped installations (https://github.com/freedomofpress/dangerzone/issues/1068)
+	- What about the size of the Dangerzone installer, once we include Podman in there. Will we add the VM image too?
+
+- ICU:
+	- What to do about multi-arch images? We can't embed the multi-arch image in the dmg/msi, because it will be a waste of space
+	- The CI behaved really weird with some cosign commands we were using. We're not really sure why some permutations of the command we issued are fixing it...
+	- What is missing?
+		- Bundling of cosign
+			- Did a check with calling Go code from Python. Not good results, ugly shim and large .so
+			- Did a check with UPX. We can shave 30% of the binary size with the fast mode, bu the slow mode is reaaaly slow. Also it trips virus detectors.
+		- Improvements on the way we load the airgapped image (related to multi-arch images)
+		- Changing the way we detect that we need to upgrade / piggy back on the current upgrade mechanism
+		- Ensure that we're not doing any requests when doing a cosign verify call.
+		- Ensure that the cosign "offline" mechanism doesn't make any network request
+		- Ensure that the cosign binary is okay not to be upgraded on a regular basis
+		- We want to have a functional test that tests the upgrade workflow. That would be:
+			1. Do a conversion with an existing container image
+			2. Change the `latest` tag on the reference registry
+			3. Do another conversion (with upgrade settings turned on) and verify that it downlaods the new container image version
+		
+
+### Todo
+
+Alexis (@almet):
+
+- [x] Make the CI use signed container images
+- [x] Make the update mechanism check for container updates
+
+
+Alex (@apyrgio):
+
+- [ ] Continue on the cosign bundle experimentation
+- [ ] Continue on Podman integration
+
+
+
 ## Tuesday 2025-04-22
 
 ### Discussion points
