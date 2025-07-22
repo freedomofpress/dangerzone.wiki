@@ -1,3 +1,106 @@
+## Monday - 2025-07-21
+
+- Discussions about last week (almet at debconf, apyrgio working on podman integration for windows and macOS)
+- AI-related discussions: apyrgio started to use gemini for some work to see how it goes.
+
+    - Probably related to the problem space you're in
+
+    - In order to have the AI do something, had to document how to do it in order to come up with a plan. Like a design document for what's going to be implemented.
+
+    - Having a doc where we explain stuff to a new person on the project
+
+    - The produced code was sometimes working. At other times it wasn't, and at times it was "really really" bad and gemini was sometimes saying that some stuff wouldn't be working whereas it actually was.
+
+    - Hard to be in "the zone": It's hard to be focused because the AI tends to add interruptions
+
+    - Almet shares some feedback he had using other tools in the past.
+
+    - The code currently in the branch is working
+
+    - (point related to learning)
+
+
+- Alexis rebased `independent-container-updates` on top of `main`, and will push.
+
+    * Removed several commits that are now merged into `main`.
+
+    * Not sure if it's worth it to slim it down or expand the commits more.
+
+    * Maybe a good time to have the `test/main-icu` branch with nightly checks
+
+- Alexis will look into the PAT issue for pushing to GHCR
+
+    - Bit a pet pieve with working with GitHub CI, it takes a long time to edit, push, check results.
+
+- Apyrgio currently documenting in RELEASE.md how to update python on macOS and windows. Issue to come.
+- Almet + Apyrgio to have some more look at the Qubes VM automation
+- 
+
+## Monday - 2025-07-07
+
+* Trying to reproduce the settings.json bug in Windows 11 (#1188)
+
+    - Alexis has installed Windows 11 locally, and is trying to reproduce it, but it seems that it's user-specific.
+
+* @apyrgio will attempt to QA both ICU and 0.9.1 on every platform.
+* ✓ @almet Open an issue for the DZ logo on GitHub.
+* ✓ @almet Open a PR for double quotes in "Program Files" invocations.
+* ✓ @almet to explore a bit more about the domain accounts / the settings.json not writeable, and then ask more info to the user / ask for some help about the user accounts
+* ✓ @almet Prepare PR for 0.9.1
+
+* QA allocation:
+
+    (Apyrgio to test the ICU work on the platforms while doing the QA)
+
+    * @almet: Windows 11, MacOS M1, Fedora
+
+    * @apyrgio: MacOS Intel, Qubes, Ubuntu
+
+
+
+## Wedn - 2025-07-02
+
+We're now in release mode as we've found an issue with Docker Desktop which started to force seccomp policies in recent releases. This uncovered a bug we had in our codebase that was introduced with Dangerzone 0.9.0.
+
+Two things to do to fix this:
+
+    1. Fix how we setup the seccomp policy for Docker Desktop users 
+
+    2. Find a solution for running Podman Desktop on macOS (permissions issues currently hapenning). Maybe mounting in /tmp?
+
+
+Pre-release tasks:
+- [x] Send a fix to use the seccomp.gvisor.json file on every platform (as well as Podman on Windows and macOS) (@apyrgio)
+- [ ] Reproduce and fix the root cause behind #1187 (Podman Desktop on macOS) @almet
+- [x] Update our Podman Desktop instructions on Windows to mount the necessary dirs for seccomp.gvisor.json (@apyrgio)
+- [x] Fix our security scans in our CI. (@apyrgio)
+- [x] Inform the users on #1187/#1191 that we will have a release out that fixes those bugs. (@apyrgio)
+- [x] Drop Fedora 40 support @almet
+- [ ] Open a release issue 
+- [ ] Find out what's wrong in #1188
+
+## Monday - 2025-06-23
+
+Items we want to discuss:
+* Update on Podman PR: Nicolas doesn't want to merge this in the main podman-py package, but want to do a podman py CLI extension instead. He asked help from the original author of podman py on the review.
+* Podman SSH: They're not testing against Windows and macOS because they consider that their userbase is linux only. We need this for ICU in order to get progress support.
+* Cloudflare R2 repos: AlexP have checked the securedrop-apt and -yum repo and the way they push repos to Cloudflare R2. What they're doing is portable to our platforms as well, started on friday and will finish hopefully today.
+* Security scans: it seem to be a minor issue (from Debian). We can send a PR to silence the warnings.
+* How do we want to proceed with ICU?
+
+    - We should treat it as a main branch to avoid issues (no fixup commits there)
+
+    - It could be nice to have the CI running there (nightly)
+
+    - Update the PR for ICU to target this branch instead of main
+
+    - naming: main-icu
+
+* CSVs: AlexP to follow up on downloading the CSVs for the relevant CAPEC threats.
+* Pytm PR: threat models diagrams have been updated, refactored. We now have ICU-related diagrams, and diagrams focusing on signatures (up for review). Broken down the various components in different modules, added a bit more info in the existing graphs, updated the ICU diagrams. Fiddled a bit with levels, but it didn't work.
+
+
+
 ## Monday - 2025-06-16
 
 Items we want to discuss:
