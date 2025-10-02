@@ -1,4 +1,6 @@
-If your Dangerzone installation has encountered an error, you can report it to us and look into it. First we'll need the full application logs. Open the top right menu, click on "View logs", and then click on "Copy to clipboard":
+If you have encountered an error while using Dangerzone, let us take a look.
+
+First we'll need the full application logs. Open the top right menu, click on "View logs", and then click on "Copy to clipboard":
 
 <img width="731" height="573" alt="View logs" src="https://github.com/user-attachments/assets/82f24ba9-9900-4957-a30b-98c2fc1116e0" />
 
