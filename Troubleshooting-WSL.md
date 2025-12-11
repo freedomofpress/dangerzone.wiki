@@ -23,7 +23,7 @@ Get-WindowsOptionalFeature -Online -FeatureName Microsoft-Windows-Subsystem-Linu
 
 Rebooting is the first thing to try. In some specific cases, Windows requires a reboot before WSLv2 being fully functional. After initializing WSLv2 ourselves, we prompt you for a reboot, but it's possible you postponed it, or missed the dialog.
 
-## Are "Hyper-V" and "Virtual Machine Platform" features enabled?
+## Check that "Hyper-V" and "Virtual Machine Platform" features are enabled
 
 Check if these two features are enabled:
 
