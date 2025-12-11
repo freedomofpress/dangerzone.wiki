@@ -19,7 +19,7 @@ Get-WindowsOptionalFeature -Online -FeatureName Microsoft-Windows-Subsystem-Linu
 - You must be running **Windows 10 version 2004 and higher** (Build 19041 and higher) or Windows 11.
 - On some computers, you need to enable the hypervisor in your bios
 
-## Reboot your computer
+## Reboot your computer
 
 Rebooting is the first thing to try. In some specific cases, Windows requires a reboot before WSLv2 being fully functional. After initializing WSLv2 ourselves, we prompt you for a reboot, but it's possible you postponed it, or missed the dialog.
 
