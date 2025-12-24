@@ -49,6 +49,22 @@ Inside the settings, make sure virtualization and Hyper-V are set to "enabled".
 
 Open PowerShell **in administrator mode** by right-clicking and selecting "Run as administrator", enter the `wsl --install` command, then restart your machine.
 
+## Remove the previous distribution and retry
+
+List the available WSL distributions:
+
+```
+wsl --list
+```
+
+Remove the ones that start with `podman-dz-internal-<version>`. For instance, for Dangerzone 0.10.0, run:
+
+```
+wsl --unregister podman-dz-internal-0.10.0
+```
+
+Open Dangerzone and see if it works correctly this time.
+
 ## Reinstall Hyper-V
 
 In some cases, uninstalling and reinstalling Hyper-V can fix the issue:
